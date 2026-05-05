@@ -1,6 +1,28 @@
+# ── Dependencies ─────────────────────────────────────────────────────────────
 node_modules/
+
+# ── Environment & Secrets ─────────────────────────────────────────────────────
 .env
+.env.local
+.env.production
+firebase-admin-key.json
+*firebase-adminsdk*.json
+google-play-service-account.json
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
 *.log
+logs/
 npm-debug.log*
+
+# ── Build ────────────────────────────────────────────────────────────────────
+dist/
+build/
+
+# ── OS ───────────────────────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db

@@ -1,12 +1,9 @@
 {
   "expo": {
     "name": "WellBuddy",
-    "slug": "wellbuddy",
+    "slug": "well-buddy",
     "scheme": "wellbuddy",
     "version": "1.0.0",
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -15,11 +12,16 @@
       "resizeMode": "contain",
       "backgroundColor": "#0f172a"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.wellbuddy.app",
-      "buildNumber": "1"
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -36,7 +38,9 @@
         "android.permission.ACTIVITY_RECOGNITION",
         "android.permission.BODY_SENSORS",
         "android.permission.INTERNET",
-        "android.permission.ACCESS_NETWORK_STATE"
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
       ],
       "intentFilters": [
         {
@@ -48,7 +52,10 @@
               "host": "oauth2redirect"
             }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ],
       "versionCode": 1
@@ -65,17 +72,16 @@
           "sounds": []
         }
       ],
-      "expo-camera",
-      "expo-web-browser",
-      "expo-haptics"
+      "expo-camera"
     ],
     "extra": {
       "eas": {
-        "projectId": "wellbuddy-project"
+        "projectId": "f2362603-85b3-49ce-88ed-873e308a3375"
       }
     },
     "updates": {
       "url": "https://u.expo.dev/wellbuddy-project"
-    }
+    },
+    "owner": "piyushmittalpms-organization"
   }
 }

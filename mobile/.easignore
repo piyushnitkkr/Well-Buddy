@@ -16,7 +16,6 @@ web-build/
 .env.production
 
 # Secrets
-google-services.json
 GoogleService-Info.plist
 google-play-service-account.json
 firebase-admin-key.json

@@ -1,0 +1,26 @@
+{
+  "name": "wellbuddy-backend",
+  "version": "1.0.0",
+  "description": "Smart Health Companion - Node.js Backend API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.18.3",
+    "express-rate-limit": "^7.2.0",
+    "firebase-admin": "^12.0.0",
+    "helmet": "^7.1.0",
+    "mongoose": "^8.2.1",
+    "morgan": "^1.10.0",
+    "node-cron": "^3.0.3",
+    "uuid": "^14.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}

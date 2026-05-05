@@ -1,0 +1,49 @@
+{
+  "cli": {
+    "version": ">= 7.0.0"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk",
+        "gradleCommand": ":app:assembleDebug"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "http://10.0.2.2:5000/api/v1",
+        "EXPO_PUBLIC_ML_SERVICE_URL": "http://10.0.2.2:8000",
+        "NODE_ENV": "development"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://YOUR_RENDER_OR_RAILWAY_URL/api/v1",
+        "EXPO_PUBLIC_ML_SERVICE_URL": "https://YOUR_ML_SERVICE_URL",
+        "NODE_ENV": "production"
+      }
+    },
+    "production": {
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://YOUR_RENDER_OR_RAILWAY_URL/api/v1",
+        "EXPO_PUBLIC_ML_SERVICE_URL": "https://YOUR_ML_SERVICE_URL",
+        "NODE_ENV": "production"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "serviceAccountKeyPath": "./google-play-service-account.json",
+        "track": "internal"
+      }
+    }
+  }
+}

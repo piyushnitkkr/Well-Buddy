@@ -1,0 +1,239 @@
+const Medicine = require('../models/Medicine');
+const User = require('../models/User');
+
+// ── Helper: calculate next reminder time ──────────────────────────────────────
+const calculateNextReminder = (times, frequency) => {
+  const now = new Date();
+  const today = now.toISOString().split('T')[0];
+
+  const sorted = [...times].sort();
+
+  // Find the next time slot today that is in the future
+  for (const time of sorted) {
+    const candidate = new Date(`${today}T${time}:00`);
+    if (candidate > now) return candidate;
+  }
+
+  // All times passed today → jump to tomorrow (or +7 days for weekly)
+  const daysAhead = frequency === 'weekly' ? 7 : 1;
+  const nextDay = new Date(now);
+  nextDay.setDate(nextDay.getDate() + daysAhead);
+  const nextDate = nextDay.toISOString().split('T')[0];
+  return new Date(`${nextDate}T${sorted[0]}:00`);
+};
+
+// ── Helper: get MongoDB _id from Firebase uid ─────────────────────────────────
+const getUserMongoId = async (uid) => {
+  const user = await User.findOne({ uid }).select('_id');
+  if (!user) throw Object.assign(new Error('User not found. Register first.'), { statusCode: 404 });
+  return user._id;
+};
+
+/**
+ * @route   POST /api/v1/medicines
+ * @desc    Add a new medicine
+ */
+const addMedicine = async (req, res, next) => {
+  try {
+    const mongoUserId = await getUserMongoId(req.user.uid);
+    const { name, dosage, form, frequency, times, startDate, endDate, notes, fromOcr } = req.body;
+
+    const nextReminderAt = calculateNextReminder(times, frequency);
+
+    const medicine = await Medicine.create({
+      userId: mongoUserId,
+      name,
+      dosage,
+      form,
+      frequency,
+      times,
+      startDate: startDate || new Date(),
+      endDate: endDate || null,
+      notes,
+      fromOcr: fromOcr || false,
+      nextReminderAt,
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'Medicine added successfully.',
+      medicine,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @route   GET /api/v1/medicines
+ * @desc    Get all active medicines for the user
+ */
+const getMedicines = async (req, res, next) => {
+  try {
+    const mongoUserId = await getUserMongoId(req.user.uid);
+    const { active } = req.query;
+
+    const filter = { userId: mongoUserId };
+    if (active !== 'false') filter.isActive = true;
+
+    const medicines = await Medicine.find(filter).sort({ nextReminderAt: 1 });
+
+    res.status(200).json({
+      success: true,
+      count: medicines.length,
+      medicines,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @route   GET /api/v1/medicines/:id
+ * @desc    Get a single medicine by ID
+ */
+const getMedicineById = async (req, res, next) => {
+  try {
+    const mongoUserId = await getUserMongoId(req.user.uid);
+    const medicine = await Medicine.findOne({ _id: req.params.id, userId: mongoUserId });
+
+    if (!medicine) {
+      return res.status(404).json({ success: false, message: 'Medicine not found.' });
+    }
+
+    res.status(200).json({ success: true, medicine });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @route   PUT /api/v1/medicines/:id
+ * @desc    Update a medicine
+ */
+const updateMedicine = async (req, res, next) => {
+  try {
+    const mongoUserId = await getUserMongoId(req.user.uid);
+    const { times, frequency } = req.body;
+
+    const updates = { ...req.body };
+    if (times && frequency) {
+      updates.nextReminderAt = calculateNextReminder(times, frequency);
+    }
+
+    const medicine = await Medicine.findOneAndUpdate(
+      { _id: req.params.id, userId: mongoUserId },
+      { $set: updates },
+      { new: true, runValidators: true }
+    );
+
+    if (!medicine) {
+      return res.status(404).json({ success: false, message: 'Medicine not found.' });
+    }
+
+    res.status(200).json({ success: true, message: 'Medicine updated.', medicine });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @route   PATCH /api/v1/medicines/:id/taken
+ * @desc    Mark medicine as taken or skipped
+ */
+const markMedicineTaken = async (req, res, next) => {
+  try {
+    const mongoUserId = await getUserMongoId(req.user.uid);
+    const { status } = req.body; // 'taken' | 'skipped'
+
+    if (!['taken', 'skipped'].includes(status)) {
+      return res.status(400).json({ success: false, message: "Status must be 'taken' or 'skipped'." });
+    }
+
+    const medicine = await Medicine.findOne({ _id: req.params.id, userId: mongoUserId });
+    if (!medicine) {
+      return res.status(404).json({ success: false, message: 'Medicine not found.' });
+    }
+
+    // Log the action
+    medicine.adherenceLog.push({
+      date: new Date(),
+      scheduledTime: medicine.times[0],
+      status,
+      takenAt: status === 'taken' ? new Date() : undefined,
+    });
+
+    // Advance to next reminder
+    medicine.nextReminderAt = calculateNextReminder(medicine.times, medicine.frequency);
+    await medicine.save();
+
+    res.status(200).json({
+      success: true,
+      message: `Marked as ${status}.`,
+      nextReminderAt: medicine.nextReminderAt,
+      adherenceRate: medicine.adherenceRate,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @route   DELETE /api/v1/medicines/:id
+ * @desc    Soft-delete (deactivate) a medicine
+ */
+const deleteMedicine = async (req, res, next) => {
+  try {
+    const mongoUserId = await getUserMongoId(req.user.uid);
+
+    const medicine = await Medicine.findOneAndUpdate(
+      { _id: req.params.id, userId: mongoUserId },
+      { isActive: false },
+      { new: true }
+    );
+
+    if (!medicine) {
+      return res.status(404).json({ success: false, message: 'Medicine not found.' });
+    }
+
+    res.status(200).json({ success: true, message: 'Medicine removed.' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @route   GET /api/v1/medicines/history
+ * @desc    Get adherence history summary
+ */
+const getAdherenceHistory = async (req, res, next) => {
+  try {
+    const mongoUserId = await getUserMongoId(req.user.uid);
+    const medicines = await Medicine.find({ userId: mongoUserId });
+
+    const history = medicines.map((m) => ({
+      _id: m._id,
+      name: m.name,
+      dosage: m.dosage,
+      adherenceRate: m.adherenceRate,
+      totalDoses: m.adherenceLog.length,
+      takenCount: m.adherenceLog.filter((l) => l.status === 'taken').length,
+      missedCount: m.adherenceLog.filter((l) => l.status === 'missed').length,
+      skippedCount: m.adherenceLog.filter((l) => l.status === 'skipped').length,
+    }));
+
+    res.status(200).json({ success: true, history });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  addMedicine,
+  getMedicines,
+  getMedicineById,
+  updateMedicine,
+  markMedicineTaken,
+  deleteMedicine,
+  getAdherenceHistory,
+};

@@ -17,9 +17,8 @@ import { loginWithEmail, signInWithGoogle } from '../../services/authService';
 
 WebBrowser.maybeCompleteAuthSession();
 
-// ── Replace this with your Web Client ID from Firebase Console ──────────────
-// Go to: Firebase Console → Authentication → Sign-in method → Google → Web Client ID
-const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID || '';
+const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || '';
+const GOOGLE_ANDROID_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID || '';
 
 type LoginProps = {
   navigation: NativeStackNavigationProp<AuthStackParamList, 'Login'>;
@@ -36,10 +35,7 @@ const LoginScreen: React.FC<LoginProps> = ({ navigation }) => {
   // Google OAuth request
   const [request, response, promptAsync] = Google.useAuthRequest({
     webClientId: GOOGLE_WEB_CLIENT_ID,
-    // For standalone Android builds, the androidClientId should be the
-    // Android OAuth client from Firebase Console (different from web client ID)
-    // androidClientId: 'YOUR_ANDROID_CLIENT_ID.apps.googleusercontent.com',
-    redirectUri: 'https://auth.expo.io/@anonymous/wellbuddy',
+    androidClientId: GOOGLE_ANDROID_CLIENT_ID,
   });
 
   // Handle Google OAuth response

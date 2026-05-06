@@ -34,7 +34,7 @@ Notifications.setNotificationHandler({
 });
 
 export default function App() {
-  const navigationRef = useRef<NavigationContainerRef<any>>(null);
+  const navigationRef = useRef<NavigationContainerRef<any> | null>(null);
 
   const [fontsLoaded] = useFonts({
     Inter_400Regular,

@@ -8,7 +8,7 @@ import { Colors } from '../theme/colors';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 
 interface AppNavigatorProps {
-  navigationRef?: React.RefObject<NavigationContainerRef<any>>;
+  navigationRef?: React.RefObject<NavigationContainerRef<any> | null>;
 }
 
 const AppNavigator: React.FC<AppNavigatorProps> = ({ navigationRef }) => {

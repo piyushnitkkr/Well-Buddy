@@ -138,7 +138,7 @@ const ScannerScreen: React.FC<Props> = ({ navigation }) => {
       <StatusBar barStyle="light-content" />
 
       {/* Camera */}
-      <Camera ref={cameraRef} style={StyleSheet.absoluteFillObject} type={CameraType.back} />
+      <Camera ref={cameraRef} style={StyleSheet.absoluteFill} type={CameraType.back} />
 
       {/* Overlay */}
       <View style={styles.overlay}>

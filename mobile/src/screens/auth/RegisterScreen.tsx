@@ -80,7 +80,7 @@ const RegisterScreen: React.FC<RegisterProps> = ({ navigation }) => {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <StatusBar barStyle="light-content" backgroundColor={Colors.bg} />
-      <LinearGradient colors={Colors.gradientHero} style={StyleSheet.absoluteFillObject} />
+      <LinearGradient colors={Colors.gradientHero} style={StyleSheet.absoluteFill} />
 
       <ScrollView
         contentContainerStyle={styles.scroll}

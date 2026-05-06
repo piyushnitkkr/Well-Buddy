@@ -89,7 +89,7 @@ const LoginScreen: React.FC<LoginProps> = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor={Colors.bg} />
-      <LinearGradient colors={Colors.gradientHero} style={StyleSheet.absoluteFillObject} />
+      <LinearGradient colors={Colors.gradientHero} style={StyleSheet.absoluteFill} />
 
       <ScrollView
         contentContainerStyle={styles.scroll}

@@ -79,6 +79,6 @@ export const scheduleLocalNotification = async (
 ): Promise<void> => {
   await Notifications.scheduleNotificationAsync({
     content: { title, body, data, sound: 'default' },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: triggerDate },
+    trigger: { date: triggerDate },
   });
 };

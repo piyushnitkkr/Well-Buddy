@@ -4,10 +4,8 @@ import {
   StatusBar, Alert, ActivityIndicator,
 } from 'react-native';
 import {
-  Camera,
-  CameraType,
-  getCameraPermissionsAsync,
-  requestCameraPermissionsAsync,
+  CameraView,
+  useCameraPermissions,
 } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
@@ -23,26 +21,13 @@ import { saveOcrRecord } from '../../services/ocrService';
 type Props = { navigation: NativeStackNavigationProp<ScannerStackParamList, 'Scanner'> };
 
 const ScannerScreen: React.FC<Props> = ({ navigation }) => {
-  const [hasPermission, setHasPermission] = useState<boolean | null>(null);
+  const [permission, requestPermissionNative] = useCameraPermissions();
+  const hasPermission = permission ? permission.granted : null;
   const [scanning, setScanning] = useState(false);
-  const cameraRef = useRef<Camera>(null);
-
-  // Check/request permission on mount
-  React.useEffect(() => {
-    (async () => {
-      const { status } = await getCameraPermissionsAsync();
-      if (status === 'granted') {
-        setHasPermission(true);
-      } else {
-        const { status: newStatus } = await requestCameraPermissionsAsync();
-        setHasPermission(newStatus === 'granted');
-      }
-    })();
-  }, []);
+  const cameraRef = useRef<CameraView>(null);
 
   const requestPermission = async () => {
-    const { status } = await requestCameraPermissionsAsync();
-    setHasPermission(status === 'granted');
+    await requestPermissionNative();
   };
 
   // ── Capture photo and OCR ─────────────────────────────────────────────────
@@ -138,7 +123,7 @@ const ScannerScreen: React.FC<Props> = ({ navigation }) => {
       <StatusBar barStyle="light-content" />
 
       {/* Camera */}
-      <Camera ref={cameraRef} style={StyleSheet.absoluteFill} type={CameraType.back} />
+      <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="back" />
 
       {/* Overlay */}
       <View style={styles.overlay}>

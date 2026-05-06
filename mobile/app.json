@@ -72,7 +72,8 @@
           "sounds": []
         }
       ],
-      "expo-camera"
+      "expo-camera",
+      "expo-font"
     ],
     "extra": {
       "eas": {

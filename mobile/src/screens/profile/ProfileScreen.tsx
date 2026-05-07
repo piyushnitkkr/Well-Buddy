@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useAuth } from '../../context/AuthContext';
+import { useAuthContext } from '../../context/AuthContext';
 import { Colors } from '../../theme/colors';
 import { FontFamily, FontSize } from '../../theme/typography';
 import { Spacing, Radius } from '../../theme/spacing';
@@ -16,11 +16,11 @@ import api from '../../services/api';
 type Props = { navigation: NativeStackNavigationProp<any> };
 
 const ProfileScreen: React.FC<Props> = ({ navigation }) => {
-  const { user, refreshUser } = useAuth();
+  const { firebaseUser, backendUser, refreshBackendUser } = useAuthContext();
   
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
-    name: user?.displayName || '',
+    name: backendUser?.name || firebaseUser?.displayName || '',
     age: '',
     height: '',
     weight: '',
@@ -38,7 +38,7 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
       const { data } = await api.get('/auth/me');
       if (data.user) {
         setForm({
-          name: data.user.name || user?.displayName || '',
+          name: data.user.name || backendUser?.name || firebaseUser?.displayName || '',
           age: data.user.age?.toString() || '',
           height: data.user.height?.toString() || '',
           weight: data.user.weight?.toString() || '',
@@ -65,7 +65,7 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
         weight: form.weight ? parseInt(form.weight) : undefined,
         gender: form.gender,
       });
-      await refreshUser();
+      await refreshBackendUser();
       Alert.alert('✅ Saved!', 'Your profile has been updated.', [
         { text: 'Done', onPress: () => navigation.goBack() },
       ]);

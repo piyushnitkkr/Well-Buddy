@@ -26,6 +26,23 @@ export const useGoogleFit = () => {
 
 
 
+  const loadFitData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await fetchTodayFitnessData();
+      setFitData(data);
+      syncFitDataToBackend(data).catch(() => {});
+    } catch (err: any) {
+      setError(err.message);
+      if (err.message?.includes('expired') || err.message?.includes('reconnect')) {
+        setIsConnected(false);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   // ── Check existing connection on mount ──────────────────────────────────
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -87,23 +104,6 @@ export const useGoogleFit = () => {
     await disconnectGoogleFit();
     setIsConnected(false);
     setFitData(null);
-  }, []);
-
-  const loadFitData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await fetchTodayFitnessData();
-      setFitData(data);
-      syncFitDataToBackend(data).catch(() => {});
-    } catch (err: any) {
-      setError(err.message);
-      if (err.message?.includes('expired') || err.message?.includes('reconnect')) {
-        setIsConnected(false);
-      }
-    } finally {
-      setLoading(false);
-    }
   }, []);
 
   return {

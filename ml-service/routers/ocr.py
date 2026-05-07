@@ -56,8 +56,8 @@ async def refine_ocr(request: OCRRefineRequest):
 
     try:
         response = client.models.generate_content(
-            #model='gemini-2.0-flash',
-            model = 'models/gemma-4-31b-it',
+            model='gemini-2.5-flash',
+            #model = 'models/gemma-4-31b-it',
             contents=[types.Content(role='user', parts=[types.Part.from_text(text=REFINEMENT_PROMPT.format(text=request.text))])],
             config=types.GenerateContentConfig(
                 temperature=0.1,

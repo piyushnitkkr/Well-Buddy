@@ -14,6 +14,7 @@ import MedicineCard from '../../components/medicines/MedicineCard';
 import { MedicineCardSkeleton } from '../../components/common/Skeleton';
 import Button from '../../components/common/Button';
 import { haptic } from '../../utils/haptic';
+import { calculateNextReminder } from '../../utils/dateHelpers';
 
 type Props = { navigation: NativeStackNavigationProp<MedicineStackParamList, 'MedicineList'> };
 
@@ -79,8 +80,16 @@ const MedicineListScreen: React.FC<Props> = ({ navigation }) => {
         renderItem={({ item }) => (
           <MedicineCard
             medicine={item}
-            onTaken={() => { haptic.success(); markTaken(item._id, 'taken'); }}
-            onSkipped={() => { haptic.medium(); markTaken(item._id, 'skipped'); }}
+            onTaken={() => { 
+              haptic.success(); 
+              const next = calculateNextReminder(item.times, item.frequency).toISOString();
+              markTaken(item._id, 'taken', next); 
+            }}
+            onSkipped={() => { 
+              haptic.medium(); 
+              const next = calculateNextReminder(item.times, item.frequency).toISOString();
+              markTaken(item._id, 'skipped', next); 
+            }}
             onPress={() => { haptic.light(); navigation.navigate('MedicineDetail', { medicineId: item._id }); }}
           />
         )}

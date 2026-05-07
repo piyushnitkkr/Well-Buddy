@@ -42,9 +42,9 @@ const getUserMongoId = async (uid) => {
 const addMedicine = async (req, res, next) => {
   try {
     const mongoUserId = await getUserMongoId(req.user.uid);
-    const { name, dosage, form, frequency, times, startDate, endDate, notes, fromOcr } = req.body;
+    const { name, dosage, form, frequency, times, startDate, endDate, notes, fromOcr, nextReminderAt: clientNextReminder } = req.body;
 
-    const nextReminderAt = calculateNextReminder(times, frequency);
+    const nextReminderAt = clientNextReminder ? new Date(clientNextReminder) : calculateNextReminder(times, frequency);
 
     const medicine = await Medicine.create({
       userId: mongoUserId,
@@ -120,10 +120,12 @@ const getMedicineById = async (req, res, next) => {
 const updateMedicine = async (req, res, next) => {
   try {
     const mongoUserId = await getUserMongoId(req.user.uid);
-    const { times, frequency } = req.body;
+    const { times, frequency, nextReminderAt: clientNextReminder } = req.body;
 
     const updates = { ...req.body };
-    if (times && frequency) {
+    if (clientNextReminder) {
+      updates.nextReminderAt = new Date(clientNextReminder);
+    } else if (times && frequency) {
       updates.nextReminderAt = calculateNextReminder(times, frequency);
     }
 
@@ -150,7 +152,7 @@ const updateMedicine = async (req, res, next) => {
 const markMedicineTaken = async (req, res, next) => {
   try {
     const mongoUserId = await getUserMongoId(req.user.uid);
-    const { status } = req.body; // 'taken' | 'skipped'
+    const { status, nextReminderAt: clientNextReminder } = req.body; // 'taken' | 'skipped'
 
     if (!['taken', 'skipped'].includes(status)) {
       return res.status(400).json({ success: false, message: "Status must be 'taken' or 'skipped'." });
@@ -170,7 +172,7 @@ const markMedicineTaken = async (req, res, next) => {
     });
 
     // Advance to next reminder
-    medicine.nextReminderAt = calculateNextReminder(medicine.times, medicine.frequency);
+    medicine.nextReminderAt = clientNextReminder ? new Date(clientNextReminder) : calculateNextReminder(medicine.times, medicine.frequency);
     await medicine.save();
 
     res.status(200).json({
@@ -192,17 +194,15 @@ const deleteMedicine = async (req, res, next) => {
   try {
     const mongoUserId = await getUserMongoId(req.user.uid);
 
-    const medicine = await Medicine.findOneAndUpdate(
-      { _id: req.params.id, userId: mongoUserId },
-      { isActive: false },
-      { new: true }
+    const medicine = await Medicine.findOneAndDelete(
+      { _id: req.params.id, userId: mongoUserId }
     );
 
     if (!medicine) {
       return res.status(404).json({ success: false, message: 'Medicine not found.' });
     }
 
-    res.status(200).json({ success: true, message: 'Medicine removed.' });
+    res.status(200).json({ success: true, message: 'Medicine permanently deleted.' });
   } catch (error) {
     next(error);
   }

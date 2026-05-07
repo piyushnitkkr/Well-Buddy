@@ -60,13 +60,14 @@ export const updateMedicine = async (id: string, updates: Partial<AddMedicinePay
 // Mark as taken or skipped
 export const markMedicineTaken = async (
   id: string,
-  status: 'taken' | 'skipped'
+  status: 'taken' | 'skipped',
+  nextReminderAt?: string
 ): Promise<{ nextReminderAt: string; adherenceRate: number }> => {
-  const { data } = await api.patch(`/medicines/${id}/taken`, { status });
+  const { data } = await api.patch(`/medicines/${id}/taken`, { status, nextReminderAt });
   return data;
 };
 
-// Delete medicine (soft delete)
+// Delete medicine
 export const deleteMedicine = async (id: string): Promise<void> => {
   await api.delete(`/medicines/${id}`);
 };

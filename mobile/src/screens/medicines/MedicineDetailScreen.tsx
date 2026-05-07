@@ -11,7 +11,7 @@ import { Colors } from '../../theme/colors';
 import { FontFamily, FontSize } from '../../theme/typography';
 import { Spacing, Radius } from '../../theme/spacing';
 import { getMedicineById, markMedicineTaken, deleteMedicine, Medicine } from '../../services/medicineService';
-import { timeFromNow, toShortDate } from '../../utils/dateHelpers';
+import { timeFromNow, toShortDate, calculateNextReminder } from '../../utils/dateHelpers';
 import Button from '../../components/common/Button';
 
 type Props = {
@@ -56,7 +56,8 @@ const MedicineDetailScreen: React.FC<Props> = ({ navigation, route }) => {
     if (!medicine) return;
     setActionLoading(true);
     try {
-      await markMedicineTaken(medicine._id, status);
+      const nextReminderAt = calculateNextReminder(medicine.times, medicine.frequency).toISOString();
+      await markMedicineTaken(medicine._id, status, nextReminderAt);
       Alert.alert('Done!', `Marked as ${status}.`);
       loadMedicine(); // Refresh
     } catch (err: any) {

@@ -66,3 +66,31 @@ export const getGreeting = (): { text: string; emoji: string } => {
   if (hour < 17) return { text: 'Good Afternoon', emoji: '🌤️' };
   return { text: 'Good Evening', emoji: '🌙' };
 };
+/**
+ * Calculate the next reminder time based on scheduled times and frequency
+ */
+export const calculateNextReminder = (times: string[], frequency: string): Date => {
+  const now = new Date();
+  
+  // Create candidates for today
+  const candidates = times.map(time => {
+    const [hours, minutes] = time.split(':').map(Number);
+    const d = new Date(now);
+    d.setHours(hours, minutes, 0, 0);
+    return d;
+  }).sort((a, b) => a.getTime() - b.getTime());
+
+  // Find the first future one today
+  for (const candidate of candidates) {
+    if (candidate.getTime() > now.getTime()) return candidate;
+  }
+
+  // No more today → jump to tomorrow (or +7 days for weekly)
+  const nextOccurrence = new Date(candidates[0]);
+  if (frequency === 'weekly') {
+    nextOccurrence.setDate(nextOccurrence.getDate() + 7);
+  } else {
+    nextOccurrence.setDate(nextOccurrence.getDate() + 1);
+  }
+  return nextOccurrence;
+};

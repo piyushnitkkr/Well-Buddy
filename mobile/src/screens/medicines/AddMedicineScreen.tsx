@@ -14,6 +14,7 @@ import { Spacing, Radius } from '../../theme/spacing';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
 import useMedicines from '../../hooks/useMedicines';
+import { calculateNextReminder } from '../../utils/dateHelpers';
 
 type Props = { 
   navigation: NativeStackNavigationProp<MedicineStackParamList, 'AddMedicine'>;
@@ -81,6 +82,7 @@ const AddMedicineScreen: React.FC<Props> = ({ navigation, route }) => {
         frequency: form.frequency,
         times,
         notes: form.notes.trim(),
+        nextReminderAt: calculateNextReminder(times, form.frequency).toISOString(),
       };
       
       if (editMed) {

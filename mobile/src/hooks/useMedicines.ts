@@ -115,12 +115,16 @@ const useMedicines = () => {
     return updatedMed;
   };
 
-  const markTaken = async (id: string, status: 'taken' | 'skipped') => {
-    await markMedicineTaken(id, status);
+  const markTaken = async (id: string, status: 'taken' | 'skipped', nextReminderAt?: string) => {
+    await markMedicineTaken(id, status, nextReminderAt);
     setMedicines((prev) =>
       prev.map((m) =>
         m._id === id
-          ? { ...m, adherenceLog: [...m.adherenceLog, { date: new Date().toISOString(), status }] }
+          ? { 
+              ...m, 
+              nextReminderAt: nextReminderAt || m.nextReminderAt,
+              adherenceLog: [...m.adherenceLog, { date: new Date().toISOString(), status }] 
+            }
           : m
       )
     );

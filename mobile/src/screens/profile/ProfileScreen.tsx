@@ -42,7 +42,7 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
           age: data.user.age?.toString() || '',
           height: data.user.height?.toString() || '',
           weight: data.user.weight?.toString() || '',
-          gender: data.user.gender || 'Other',
+          gender: data.user.gender ? data.user.gender.charAt(0).toUpperCase() + data.user.gender.slice(1) : 'Other',
         });
       }
     } catch (error) {
@@ -63,7 +63,7 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
         age: form.age ? parseInt(form.age) : undefined,
         height: form.height ? parseInt(form.height) : undefined,
         weight: form.weight ? parseInt(form.weight) : undefined,
-        gender: form.gender,
+        gender: form.gender.toLowerCase(),
       });
       await refreshBackendUser();
       Alert.alert('✅ Saved!', 'Your profile has been updated.', [

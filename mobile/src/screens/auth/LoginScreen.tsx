@@ -36,6 +36,11 @@ const LoginScreen: React.FC<LoginProps> = ({ navigation }) => {
     setGoogleLoading(true);
     try {
       await GoogleSignin.hasPlayServices();
+      // Force account picker every time by clearing the previous active session
+      try {
+        await GoogleSignin.signOut();
+      } catch (e) {}
+      
       const response = await GoogleSignin.signIn();
       if (response.type === 'success' && response.data.idToken) {
         await signInWithGoogle(response.data.idToken);

@@ -44,7 +44,7 @@ CRISIS_KEYWORDS = [
     'self harm', 'hurt myself', 'no reason to live',
 ]
 
-@router.post("/chat", response_model=ChatResponse)
+@router.post("", response_model=ChatResponse)
 async def chat(request: ChatRequest):
     message = request.message.strip()
     message_lower = message.lower()

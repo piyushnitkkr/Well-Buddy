@@ -58,10 +58,10 @@ const HomeScreen = () => {
 
   // Stats Data
   const { todayRecord } = useHealthData();
-  const { steps: fitSteps } = useGoogleFit();
+  const { fitData } = useGoogleFit();
   const { medicines } = useMedicines();
 
-  const stepsCount = todayRecord?.steps || fitSteps || 0;
+  const stepsCount = todayRecord?.steps || fitData?.steps || 0;
   const moodScore = todayRecord?.moodScore || 0;
   const waterLiters = todayRecord?.waterIntakeLiters || 0;
   

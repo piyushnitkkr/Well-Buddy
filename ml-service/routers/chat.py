@@ -89,7 +89,7 @@ async def chat(request: ChatRequest):
     try:
         response = client.models.generate_content(
             #model='gemini-2.5-flash',
-            model = 'gemma-3-27b-it',
+            model = 'gemini-3.1-flash-lite-preview',
             contents=contents,
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_INSTRUCTION,

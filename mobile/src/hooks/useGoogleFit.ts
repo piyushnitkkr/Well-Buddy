@@ -28,12 +28,22 @@ export const useGoogleFit = () => {
 
   // ── Check existing connection on mount ──────────────────────────────────
   useEffect(() => {
+    let interval: NodeJS.Timeout;
     (async () => {
       const connected = await isGoogleFitConnected();
       setIsConnected(connected);
-      if (connected) await loadFitData();
+      if (connected) {
+        await loadFitData();
+        // Background polling every 10 seconds
+        interval = setInterval(() => {
+          loadFitData();
+        }, 10000);
+      }
     })();
-  }, []);
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [loadFitData]);
 
 
 

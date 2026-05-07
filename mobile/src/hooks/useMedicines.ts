@@ -4,6 +4,7 @@ import {
   addMedicine,
   markMedicineTaken,
   deleteMedicine,
+  updateMedicine,
   Medicine,
   AddMedicinePayload,
 } from '../services/medicineService';
@@ -40,6 +41,13 @@ const useMedicines = () => {
 
   useEffect(() => {
     fetchMedicines();
+    
+    // Background polling every 10 seconds
+    const interval = setInterval(() => {
+      fetchMedicines(true);
+    }, 10000);
+    
+    return () => clearInterval(interval);
   }, [fetchMedicines]);
 
   const onRefresh = () => {
@@ -77,6 +85,36 @@ const useMedicines = () => {
     return newMed;
   };
 
+  const update = async (id: string, payload: Partial<AddMedicinePayload>) => {
+    const updatedMed = await updateMedicine(id, payload);
+    
+    // Update notifications if times changed
+    if (updatedMed.times && updatedMed.times.length > 0) {
+      updatedMed.times.forEach(async (timeStr, i) => {
+        const [hours, minutes] = timeStr.split(':').map(Number);
+        const now = new Date();
+        const trigger = new Date();
+        trigger.setHours(hours, minutes, 0, 0);
+        if (trigger.getTime() <= now.getTime()) {
+          trigger.setDate(trigger.getDate() + 1);
+        }
+        await scheduleLocalNotification(
+          `Time for ${updatedMed.name} 💊`,
+          `Dosage: ${updatedMed.dosage || 'As prescribed'}`,
+          trigger,
+          { screen: 'MedicineDetail', medicineId: updatedMed._id }
+        );
+      });
+    }
+
+    setMedicines((prev) => {
+      const updated = prev.map((m) => (m._id === id ? updatedMed : m));
+      offlineCache.set(CACHE_KEYS.MEDICINES, updated, 600);
+      return updated;
+    });
+    return updatedMed;
+  };
+
   const markTaken = async (id: string, status: 'taken' | 'skipped') => {
     await markMedicineTaken(id, status);
     setMedicines((prev) =>
@@ -112,6 +150,7 @@ const useMedicines = () => {
     upcomingMedicines,
     onRefresh,
     add,
+    update,
     markTaken,
     remove,
     refetch: () => fetchMedicines(true),

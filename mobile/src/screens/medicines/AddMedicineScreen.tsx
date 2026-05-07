@@ -6,6 +6,7 @@ import {
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RouteProp } from '@react-navigation/native';
 import { MedicineStackParamList } from '../../navigation/MedicineNavigator';
 import { Colors } from '../../theme/colors';
 import { FontFamily, FontSize } from '../../theme/typography';
@@ -14,7 +15,10 @@ import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
 import useMedicines from '../../hooks/useMedicines';
 
-type Props = { navigation: NativeStackNavigationProp<MedicineStackParamList, 'AddMedicine'> };
+type Props = { 
+  navigation: NativeStackNavigationProp<MedicineStackParamList, 'AddMedicine'>;
+  route: RouteProp<MedicineStackParamList, 'AddMedicine'>;
+};
 
 const FREQUENCIES = [
   { label: '1× Daily', value: 'once_daily', times: ['08:00'] },
@@ -32,14 +36,20 @@ const FORMS = [
   { label: '🏥 Other', value: 'other' },
 ];
 
-const AddMedicineScreen: React.FC<Props> = ({ navigation }) => {
-  const { add } = useMedicines();
+const AddMedicineScreen: React.FC<Props> = ({ navigation, route }) => {
+  const { add, update } = useMedicines();
+  const editMed = route.params?.editMedicine;
+  const prefill = route.params?.prefill;
+
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
-    name: '', dosage: '', form: 'tablet',
-    frequency: 'once_daily', notes: '',
+    name: editMed?.name || prefill?.name || '',
+    dosage: editMed?.dosage || prefill?.dosage || '',
+    form: editMed?.form || prefill?.form || 'tablet',
+    frequency: editMed?.frequency || prefill?.frequencyValue || 'once_daily',
+    notes: editMed?.notes || '',
   });
-  const [times, setTimes] = useState(['08:00']);
+  const [times, setTimes] = useState(editMed?.times || ['08:00']);
   const [showPicker, setShowPicker] = useState(false);
   const [editingTimeIndex, setEditingTimeIndex] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -64,19 +74,28 @@ const AddMedicineScreen: React.FC<Props> = ({ navigation }) => {
     if (!validate()) return;
     setLoading(true);
     try {
-      await add({
+      const payload = {
         name: form.name.trim(),
         dosage: form.dosage.trim(),
         form: form.form,
         frequency: form.frequency,
         times,
         notes: form.notes.trim(),
-      });
-      Alert.alert('✅ Added!', `${form.name} has been added to your reminders.`, [
-        { text: 'Done', onPress: () => navigation.goBack() },
-      ]);
+      };
+      
+      if (editMed) {
+        await update(editMed._id, payload);
+        Alert.alert('✅ Updated!', `${form.name} has been updated.`, [
+          { text: 'Done', onPress: () => navigation.goBack() },
+        ]);
+      } else {
+        await add(payload);
+        Alert.alert('✅ Added!', `${form.name} has been added to your reminders.`, [
+          { text: 'Done', onPress: () => navigation.goBack() },
+        ]);
+      }
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Could not add medicine.');
+      Alert.alert('Error', err.message || 'Could not save medicine.');
     } finally {
       setLoading(false);
     }
@@ -119,7 +138,7 @@ const AddMedicineScreen: React.FC<Props> = ({ navigation }) => {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>← Back</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Add Medicine</Text>
+        <Text style={styles.headerTitle}>{editMed ? 'Edit Medicine' : 'Add Medicine'}</Text>
       </LinearGradient>
 
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">

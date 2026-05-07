@@ -65,7 +65,9 @@ const OnboardingScreen: React.FC<OnboardingProps> = ({ navigation }) => {
 
   const handleNext = () => {
     if (activeIndex < SLIDES.length - 1) {
-      flatRef.current?.scrollToIndex({ index: activeIndex + 1, animated: true });
+      const nextIdx = activeIndex + 1;
+      setActiveIndex(nextIdx);
+      flatRef.current?.scrollToIndex({ index: nextIdx, animated: true });
     } else {
       handleGetStarted();
     }

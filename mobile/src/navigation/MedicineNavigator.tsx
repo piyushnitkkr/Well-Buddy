@@ -4,9 +4,11 @@ import MedicineListScreen from '../screens/medicines/MedicineListScreen';
 import AddMedicineScreen from '../screens/medicines/AddMedicineScreen';
 import MedicineDetailScreen from '../screens/medicines/MedicineDetailScreen';
 
+import { Medicine } from '../services/medicineService';
+
 export type MedicineStackParamList = {
   MedicineList: undefined;
-  AddMedicine: { prefill?: Record<string, string> } | undefined;
+  AddMedicine: { prefill?: Record<string, string>; editMedicine?: Medicine } | undefined;
   MedicineDetail: { medicineId: string };
 };
 

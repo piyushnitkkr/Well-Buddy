@@ -127,6 +127,12 @@ const MedicineDetailScreen: React.FC<Props> = ({ navigation, route }) => {
               <Text style={styles.dosage}>{medicine.dosage}</Text>
             ) : null}
           </View>
+          <TouchableOpacity 
+            style={styles.editBtn} 
+            onPress={() => navigation.navigate('AddMedicine', { editMedicine: medicine })}
+          >
+            <Text style={styles.editBtnText}>✏️ Edit</Text>
+          </TouchableOpacity>
         </View>
       </LinearGradient>
 
@@ -236,6 +242,8 @@ const styles = StyleSheet.create({
   headerInfo: { flex: 1 },
   name: { fontFamily: FontFamily.bold, fontSize: FontSize.xl, color: Colors.textPrimary },
   dosage: { fontFamily: FontFamily.regular, fontSize: FontSize.base, color: Colors.textSecondary },
+  editBtn: { backgroundColor: 'rgba(255,255,255,0.1)', paddingHorizontal: Spacing.sm, paddingVertical: 6, borderRadius: Radius.full },
+  editBtnText: { fontFamily: FontFamily.medium, fontSize: FontSize.sm, color: Colors.primaryLight },
   scroll: { padding: Spacing.base },
   statsRow: { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.xl },
   statBox: {

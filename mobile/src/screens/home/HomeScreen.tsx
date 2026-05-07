@@ -90,6 +90,15 @@ const HomeScreen = () => {
                     style={styles.dropdownItem} 
                     onPress={() => {
                       setMenuVisible(false);
+                      navigation.navigate('Profile');
+                    }}
+                  >
+                    <Text style={styles.dropdownItemText}>👤 Edit Profile</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity 
+                    style={styles.dropdownItem} 
+                    onPress={() => {
+                      setMenuVisible(false);
                       logout();
                     }}
                   >

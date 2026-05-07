@@ -9,17 +9,8 @@ import { FontFamily, FontSize } from '../theme/typography';
 import HomeScreen from '../screens/home/HomeScreen';
 import MedicineNavigator from './MedicineNavigator';
 import ScannerNavigator from './ScannerNavigator';
-import DashboardNavigator from './DashboardNavigator';
 import ChatScreen from '../screens/chatbot/ChatScreen';
-
-// Placeholder for Phase 3–5 screens
-const PlaceholderScreen = ({ route }: any) => (
-  <View style={{ flex: 1, backgroundColor: Colors.bg, alignItems: 'center', justifyContent: 'center' }}>
-    <Text style={{ color: Colors.textSecondary, fontFamily: FontFamily.medium, fontSize: FontSize.md }}>
-      {route.name} — Coming in next phase
-    </Text>
-  </View>
-);
+import ProfileScreen from '../screens/profile/ProfileScreen';
 
 export type MainTabParamList = {
   Home: undefined;
@@ -84,19 +75,19 @@ const MainNavigator = () => {
       />
       <Tab.Screen
         name="Chat"
-        component={DashboardNavigator}
+        component={ChatScreen}
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon emoji="📊" label="Health" focused={focused} />
+            <TabIcon emoji="🧠" label="Chat" focused={focused} />
           ),
         }}
       />
       <Tab.Screen
         name="Profile"
-        component={ChatScreen}
+        component={ProfileScreen}
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon emoji="🧠" label="Chat" focused={focused} />
+            <TabIcon emoji="👤" label="Profile" focused={focused} />
           ),
         }}
       />

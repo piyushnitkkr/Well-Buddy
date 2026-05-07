@@ -73,8 +73,7 @@
         }
       ],
       "expo-camera",
-      "expo-font",
-      "@react-native-google-signin/google-signin"
+      "expo-font"
     ],
     "extra": {
       "eas": {

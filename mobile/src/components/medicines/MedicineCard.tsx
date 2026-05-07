@@ -85,17 +85,15 @@ const MedicineCard: React.FC<MedicineCardProps> = ({
         )}
       </View>
 
-      {/* Action buttons — shown when due soon */}
-      {isDueSoon && (
-        <View style={styles.actions}>
-          <TouchableOpacity onPress={onTaken} style={[styles.actionBtn, styles.takenBtn]}>
-            <Text style={styles.actionText}>✅ Taken</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={onSkipped} style={[styles.actionBtn, styles.skippedBtn]}>
-            <Text style={[styles.actionText, { color: Colors.textSecondary }]}>⏭ Skip</Text>
-          </TouchableOpacity>
-        </View>
-      )}
+      {/* Action buttons — always visible for logging */}
+      <View style={styles.actions}>
+        <TouchableOpacity onPress={onTaken} style={[styles.actionBtn, styles.takenBtn]}>
+          <Text style={styles.actionText}>✅ Taken</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={onSkipped} style={[styles.actionBtn, styles.skippedBtn]}>
+          <Text style={[styles.actionText, { color: Colors.textSecondary }]}>⏭ Skip</Text>
+        </TouchableOpacity>
+      </View>
     </TouchableOpacity>
   );
 };

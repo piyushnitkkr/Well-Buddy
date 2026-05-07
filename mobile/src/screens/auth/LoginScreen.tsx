@@ -4,8 +4,7 @@ import {
   TouchableOpacity, StatusBar, Alert, Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Google from 'expo-auth-session/providers/google';
-import * as WebBrowser from 'expo-web-browser';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../../navigation/AuthNavigator';
 import { Colors } from '../../theme/colors';
@@ -15,10 +14,11 @@ import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
 import { loginWithEmail, signInWithGoogle } from '../../services/authService';
 
-WebBrowser.maybeCompleteAuthSession();
-
 const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || '';
-const GOOGLE_ANDROID_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID || '';
+
+GoogleSignin.configure({
+  webClientId: GOOGLE_WEB_CLIENT_ID,
+});
 
 type LoginProps = {
   navigation: NativeStackNavigationProp<AuthStackParamList, 'Login'>;
@@ -32,33 +32,25 @@ const LoginScreen: React.FC<LoginProps> = ({ navigation }) => {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const passwordRef = React.useRef<any>(null);
 
-  // Google OAuth request
-  const [request, response, promptAsync] = Google.useAuthRequest({
-    webClientId: GOOGLE_WEB_CLIENT_ID,
-    androidClientId: GOOGLE_ANDROID_CLIENT_ID,
-  });
-
-  // Handle Google OAuth response
-  React.useEffect(() => {
-    if (response?.type === 'success') {
-      const { id_token } = response.params;
-      handleGoogleSignIn(id_token);
-    } else if (response?.type === 'error') {
-      Alert.alert('Google Sign-In Failed', 'Could not complete Google authentication.');
-    }
-  }, [response]);
-
-  const handleGoogleSignIn = async (idToken: string) => {
+  const handleGooglePress = async () => {
     setGoogleLoading(true);
     try {
-      await signInWithGoogle(idToken);
-      // AuthContext detects login automatically
-    } catch (err: any) {
-      Alert.alert('Error', err.message || 'Google Sign-In failed.');
+      await GoogleSignin.hasPlayServices();
+      const response = await GoogleSignin.signIn();
+      if (response.type === 'success' && response.data.idToken) {
+        await signInWithGoogle(response.data.idToken);
+      } else if (response.type === 'success') {
+        throw new Error('No ID token present!');
+      }
+    } catch (error: any) {
+      console.error('Google Sign-In Error:', error);
+      Alert.alert('Google Sign-In Failed', error.message || 'Could not complete Google authentication.');
     } finally {
       setGoogleLoading(false);
     }
   };
+
+
 
   const validate = () => {
     const e: typeof errors = {};
@@ -153,8 +145,8 @@ const LoginScreen: React.FC<LoginProps> = ({ navigation }) => {
           {/* Google Sign-In */}
           <TouchableOpacity
             style={styles.googleBtn}
-            onPress={() => promptAsync()}
-            disabled={!request || googleLoading}
+            onPress={handleGooglePress}
+            disabled={googleLoading}
             activeOpacity={0.8}
           >
             <Text style={styles.googleIcon}>🌐</Text>

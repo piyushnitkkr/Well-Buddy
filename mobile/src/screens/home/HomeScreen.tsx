@@ -167,7 +167,7 @@ const HomeScreen = () => {
               title="Health"
               subtitle="View your stats"
               gradient={['#0c4a6e', '#1e3a5f']}
-              onPress={() => navigation.navigate('Profile')}
+              onPress={() => navigation.navigate('Health')}
             />
           </View>
         </View>

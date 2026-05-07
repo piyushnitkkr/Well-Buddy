@@ -11,6 +11,7 @@ import MedicineNavigator from './MedicineNavigator';
 import ScannerNavigator from './ScannerNavigator';
 import ChatScreen from '../screens/chatbot/ChatScreen';
 import ProfileScreen from '../screens/profile/ProfileScreen';
+import DashboardScreen from '../screens/dashboard/DashboardScreen';
 
 export type MainTabParamList = {
   Home: undefined;
@@ -18,6 +19,7 @@ export type MainTabParamList = {
   Scanner: undefined;
   Chat: undefined;
   Profile: undefined;
+  Health: undefined;
 };
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -82,15 +84,20 @@ const MainNavigator = () => {
           ),
         }}
       />
+       <Tab.Screen
+        name="Health"
+        component={DashboardScreen}
+        options={{
+          tabBarIcon: ({ focused }) => (
+            <TabIcon emoji="📊" label="Health" focused={focused} />
+          ),
+        }}
+      />
       <Tab.Screen
         name="Profile"
         component={ProfileScreen}
         options={{
-          title: 'Health',
-          tabBarLabel: 'Health',
-          tabBarIcon: ({ focused }) => (
-            <TabIcon emoji="📊" label="Health" focused={focused} />
-          ),
+          tabBarButton: () => null, // Hide from tab bar but keep for navigation
         }}
       />
     </Tab.Navigator>

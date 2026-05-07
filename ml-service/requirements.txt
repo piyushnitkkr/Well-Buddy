@@ -7,3 +7,4 @@ vaderSentiment==3.3.2
 httpx==0.28.1
 starlette==0.52.1
 sse-starlette==3.3.3
+google-genai

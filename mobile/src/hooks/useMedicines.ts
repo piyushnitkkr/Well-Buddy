@@ -7,6 +7,7 @@ import {
   Medicine,
   AddMedicinePayload,
 } from '../services/medicineService';
+import { scheduleLocalNotification } from '../services/notificationService';
 import { offlineCache, CACHE_KEYS } from '../utils/offlineCache';
 
 const useMedicines = () => {
@@ -48,6 +49,26 @@ const useMedicines = () => {
 
   const add = async (payload: AddMedicinePayload) => {
     const newMed = await addMedicine(payload);
+    
+    // Schedule local notifications for each time today/tomorrow
+    if (newMed.times && newMed.times.length > 0) {
+      newMed.times.forEach(async (timeStr, i) => {
+        const [hours, minutes] = timeStr.split(':').map(Number);
+        const now = new Date();
+        const trigger = new Date();
+        trigger.setHours(hours, minutes, 0, 0);
+        if (trigger.getTime() <= now.getTime()) {
+          trigger.setDate(trigger.getDate() + 1); // next day
+        }
+        await scheduleLocalNotification(
+          `Time for ${newMed.name} 💊`,
+          `Dosage: ${newMed.dosage || 'As prescribed'}`,
+          trigger,
+          { screen: 'MedicineDetail', medicineId: newMed._id }
+        );
+      });
+    }
+
     setMedicines((prev) => {
       const updated = [newMed, ...prev];
       offlineCache.set(CACHE_KEYS.MEDICINES, updated, 600);

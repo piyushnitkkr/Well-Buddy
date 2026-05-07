@@ -167,10 +167,10 @@ const ScannerScreen: React.FC<Props> = ({ navigation }) => {
                 <View style={styles.captureBtnInner} />
               </TouchableOpacity>
 
-              <View style={styles.sideBtn}>
+              <TouchableOpacity style={styles.sideBtn} onPress={() => Alert.alert('Scanning Tip', 'Ensure good lighting and hold the camera steady. Focus strictly on the printed medicine list.')}>
                 <Text style={styles.sideBtnIcon}>💡</Text>
                 <Text style={styles.sideBtnLabel}>Tip</Text>
-              </View>
+              </TouchableOpacity>
             </View>
           )}
         </LinearGradient>

@@ -4,8 +4,10 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
+const cron = require('node-cron');
 
 const connectDB = require('./config/db');
+const ChatLog = require('./models/ChatLog');
 const { initFirebase } = require('./config/firebase');
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
@@ -20,6 +22,18 @@ initFirebase();
 
 // Connect to MongoDB
 connectDB();
+
+// ─── Cron Jobs ───────────────────────────────────────────────────────────────
+// Clear chat logs older than 24 hours every day at midnight
+cron.schedule('0 0 * * *', async () => {
+  try {
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const result = await ChatLog.deleteMany({ timestamp: { $lt: twentyFourHoursAgo } });
+    console.log(`🧹 Cron: Deleted ${result.deletedCount} old chat logs.`);
+  } catch (err) {
+    console.error('❌ Cron: Error deleting old chat logs:', err.message);
+  }
+});
 
 const app = express();
 

@@ -41,10 +41,12 @@ const parseLine = (line: string): ParsedMedicine | null => {
 
   // Detect form
   let form = 'tablet';
+  let formMatched = false;
   let workingLine = trimmed;
   for (const { prefix, form: f } of FORM_PREFIXES) {
     if (prefix.test(workingLine)) {
       form = f;
+      formMatched = true;
       workingLine = workingLine.replace(prefix, '').trim();
       break;
     }
@@ -58,10 +60,12 @@ const parseLine = (line: string): ParsedMedicine | null => {
   // Extract frequency
   let frequency = 'Once Daily';
   let frequencyValue = 'once_daily';
+  let freqMatched = false;
   for (const { pattern, label, value } of FREQUENCY_MAP) {
     if (pattern.test(workingLine)) {
       frequency = label;
       frequencyValue = value;
+      freqMatched = true;
       workingLine = workingLine.replace(pattern, '').trim();
       break;
     }
@@ -71,6 +75,11 @@ const parseLine = (line: string): ParsedMedicine | null => {
   const durationMatch = workingLine.match(DURATION_PATTERN);
   const duration = durationMatch ? `${durationMatch[1]} ${durationMatch[2]}` : '';
   if (duration) workingLine = workingLine.replace(DURATION_PATTERN, '').trim();
+
+  // Strict check: if no medical indicators were found, this is probably just random text (e.g. "Take rest")
+  if (!formMatched && !dosage && !freqMatched && !duration) {
+    return null;
+  }
 
   // Clean up name: remove punctuation, dashes, extra spaces
   const name = workingLine

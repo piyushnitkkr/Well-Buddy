@@ -8,15 +8,12 @@ import {
   User,
   onAuthStateChanged,
 } from 'firebase/auth';
-import * as Google from 'expo-auth-session/providers/google';
-import * as WebBrowser from 'expo-web-browser';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { auth } from './firebaseConfig';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ASYNC_KEYS } from '../utils/constants';
 import api from './api';
 
-// Required for Expo's OAuth redirect handling
-WebBrowser.maybeCompleteAuthSession();
 
 // ── Register ────────────────────────────────────────────────────────────────
 export const registerWithEmail = async (
@@ -77,6 +74,11 @@ export const signInWithGoogle = async (idToken: string) => {
 // ── Logout ───────────────────────────────────────────────────────────────────
 export const logout = async () => {
   await signOut(auth);
+  try {
+    await GoogleSignin.signOut();
+  } catch (error) {
+    // Ignore if not signed in with Google
+  }
   await AsyncStorage.multiRemove([ASYNC_KEYS.USER_TOKEN, ASYNC_KEYS.USER_DATA]);
 };
 

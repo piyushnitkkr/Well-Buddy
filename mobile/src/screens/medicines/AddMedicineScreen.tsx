@@ -3,6 +3,7 @@ import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   KeyboardAvoidingView, Platform, StatusBar, Alert,
 } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { MedicineStackParamList } from '../../navigation/MedicineNavigator';
@@ -39,6 +40,8 @@ const AddMedicineScreen: React.FC<Props> = ({ navigation }) => {
     frequency: 'once_daily', notes: '',
   });
   const [times, setTimes] = useState(['08:00']);
+  const [showPicker, setShowPicker] = useState(false);
+  const [editingTimeIndex, setEditingTimeIndex] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const set = (field: string) => (val: string) =>
@@ -87,6 +90,24 @@ const AddMedicineScreen: React.FC<Props> = ({ navigation }) => {
       <Text style={[styles.pillText, active && styles.pillTextActive]}>{label}</Text>
     </TouchableOpacity>
   );
+
+  const openPicker = (index: number) => {
+    setEditingTimeIndex(index);
+    setShowPicker(true);
+  };
+
+  const handleTimeChange = (event: any, selectedDate?: Date) => {
+    setShowPicker(Platform.OS === 'ios');
+    if (selectedDate) {
+      const hours = selectedDate.getHours().toString().padStart(2, '0');
+      const minutes = selectedDate.getMinutes().toString().padStart(2, '0');
+      const timeStr = `${hours}:${minutes}`;
+      
+      const newTimes = [...times];
+      newTimes[editingTimeIndex] = timeStr;
+      setTimes(newTimes);
+    }
+  };
 
   return (
     <KeyboardAvoidingView
@@ -147,14 +168,29 @@ const AddMedicineScreen: React.FC<Props> = ({ navigation }) => {
           </View>
 
           {/* Reminder times */}
-          <Text style={styles.sectionLabel}>Reminder Times</Text>
+          <Text style={styles.sectionLabel}>Reminder Times (Tap to change)</Text>
           <View style={styles.timesRow}>
             {times.map((t, i) => (
-              <View key={i} style={styles.timeBadge}>
+              <TouchableOpacity key={i} style={styles.timeBadge} onPress={() => openPicker(i)}>
                 <Text style={styles.timeText}>⏰ {t}</Text>
-              </View>
+              </TouchableOpacity>
             ))}
           </View>
+          
+          {showPicker && (
+            <DateTimePicker
+              value={(() => {
+                const [h, m] = times[editingTimeIndex].split(':');
+                const d = new Date();
+                d.setHours(parseInt(h, 10));
+                d.setMinutes(parseInt(m, 10));
+                return d;
+              })()}
+              mode="time"
+              display="default"
+              onChange={handleTimeChange}
+            />
+          )}
 
           <Input
             label="Notes (optional)"
@@ -172,7 +208,7 @@ const AddMedicineScreen: React.FC<Props> = ({ navigation }) => {
           onPress={handleSave}
           loading={loading}
           size="lg"
-          style={{ margin: Spacing.base }}
+          style={{ marginTop: Spacing.base }}
         />
       </ScrollView>
     </KeyboardAvoidingView>

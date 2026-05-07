@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -6,7 +6,11 @@ import {
   ScrollView,
   TouchableOpacity,
   StatusBar,
+  Modal,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { MainTabParamList } from '../../navigation/MainNavigator';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Colors } from '../../theme/colors';
 import { FontFamily, FontSize } from '../../theme/typography';
@@ -46,6 +50,8 @@ const StatBadge = ({ value, label, color }: { value: string; label: string; colo
 const HomeScreen = () => {
   const { backendUser, logout } = useAuth();
   const { text: greetingText, emoji: greetEmoji } = getGreeting();
+  const navigation = useNavigation<BottomTabNavigationProp<MainTabParamList>>();
+  const [menuVisible, setMenuVisible] = useState(false);
 
   return (
     <View style={styles.container}>
@@ -60,11 +66,38 @@ const HomeScreen = () => {
               <Text style={styles.greeting}>{greetEmoji} {greetingText}</Text>
               <Text style={styles.userName}>{backendUser?.name || 'Friend'} 👋</Text>
             </View>
-            <TouchableOpacity onPress={logout} style={styles.avatarBtn}>
+            <TouchableOpacity onPress={() => setMenuVisible(true)} style={styles.avatarBtn}>
               <Text style={styles.avatarText}>
                 {(backendUser?.name?.[0] || 'U').toUpperCase()}
               </Text>
             </TouchableOpacity>
+
+            <Modal
+              visible={menuVisible}
+              transparent={true}
+              animationType="fade"
+              onRequestClose={() => setMenuVisible(false)}
+            >
+              <TouchableOpacity 
+                style={styles.modalOverlay} 
+                activeOpacity={1} 
+                onPress={() => setMenuVisible(false)}
+              >
+                <View style={styles.dropdownMenu}>
+                  <Text style={styles.dropdownTitle}>{backendUser?.email || 'User'}</Text>
+                  <View style={styles.dropdownDivider} />
+                  <TouchableOpacity 
+                    style={styles.dropdownItem} 
+                    onPress={() => {
+                      setMenuVisible(false);
+                      logout();
+                    }}
+                  >
+                    <Text style={styles.dropdownItemText}>🚪 Sign Out</Text>
+                  </TouchableOpacity>
+                </View>
+              </TouchableOpacity>
+            </Modal>
           </View>
 
           {/* Daily stats bar */}
@@ -104,28 +137,28 @@ const HomeScreen = () => {
               title="Medicines"
               subtitle="Add & track your meds"
               gradient={['#4f46e5', '#7c3aed']}
-              onPress={() => {}}
+              onPress={() => navigation.navigate('Medicines')}
             />
             <QuickCard
               emoji="🧠"
               title="Chat"
               subtitle="Talk to your AI buddy"
               gradient={['#0f766e', '#0891b2']}
-              onPress={() => {}}
+              onPress={() => navigation.navigate('Chat')}
             />
             <QuickCard
               emoji="📷"
               title="Scan Rx"
               subtitle="Scan a prescription"
               gradient={['#7c3aed', '#c026d3']}
-              onPress={() => {}}
+              onPress={() => navigation.navigate('Scanner')}
             />
             <QuickCard
               emoji="📊"
-              title="Log Health"
-              subtitle="Track sleep & mood"
+              title="Profile"
+              subtitle="View your profile"
               gradient={['#0c4a6e', '#1e3a5f']}
-              onPress={() => {}}
+              onPress={() => navigation.navigate('Profile')}
             />
           </View>
         </View>
@@ -198,7 +231,50 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: Colors.border,
     borderLeftWidth: 3, borderLeftColor: Colors.accent,
   },
-  tipText: { fontFamily: FontFamily.regular, fontSize: FontSize.base, color: Colors.textSecondary, lineHeight: 24, fontStyle: 'italic' },
+  tipText: {
+    fontFamily: FontFamily.medium,
+    fontSize: FontSize.md,
+    color: Colors.textSecondary,
+    lineHeight: 22,
+    fontStyle: 'italic'
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  dropdownMenu: {
+    position: 'absolute',
+    top: 60,
+    right: 20,
+    backgroundColor: Colors.bgCard,
+    borderRadius: Radius.md,
+    padding: Spacing.sm,
+    minWidth: 150,
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+  },
+  dropdownTitle: {
+    fontFamily: FontFamily.medium,
+    fontSize: FontSize.sm,
+    color: Colors.textSecondary,
+    padding: Spacing.sm,
+  },
+  dropdownDivider: {
+    height: 1,
+    backgroundColor: Colors.border,
+    marginVertical: Spacing.xs,
+  },
+  dropdownItem: {
+    padding: Spacing.sm,
+  },
+  dropdownItemText: {
+    fontFamily: FontFamily.medium,
+    fontSize: FontSize.md,
+    color: Colors.danger,
+  },
 });
 
 export default HomeScreen;

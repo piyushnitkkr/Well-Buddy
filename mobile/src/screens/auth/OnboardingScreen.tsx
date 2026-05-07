@@ -93,6 +93,11 @@ const OnboardingScreen: React.FC<OnboardingProps> = ({ navigation }) => {
           const idx = Math.round(e.nativeEvent.contentOffset.x / width);
           setActiveIndex(idx);
         }}
+        getItemLayout={(_, index) => ({
+          length: width,
+          offset: width * index,
+          index,
+        })}
         renderItem={({ item }) => (
           <LinearGradient
             colors={item.gradient}

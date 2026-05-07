@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import * as AuthSession from 'expo-auth-session';
-import * as WebBrowser from 'expo-web-browser';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import {
   saveFitToken,
   isGoogleFitConnected,
@@ -10,15 +9,6 @@ import {
   FitnessData,
 } from '../services/googleFitService';
 
-WebBrowser.maybeCompleteAuthSession();
-
-// ── Discovery document for Google OAuth ──────────────────────────────────────
-const DISCOVERY: AuthSession.DiscoveryDocument = {
-  authorizationEndpoint: 'https://accounts.google.com/o/oauth2/v2/auth',
-  tokenEndpoint: 'https://oauth2.googleapis.com/token',
-  revocationEndpoint: 'https://oauth2.googleapis.com/revoke',
-};
-
 const SCOPES = [
   'profile',
   'email',
@@ -27,17 +17,6 @@ const SCOPES = [
   'https://www.googleapis.com/auth/fitness.heart_rate.read',
 ];
 
-// ── Web Application OAuth Client ID ──────────────────────────────────────────
-const WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || '';
-
-// ── Redirect URI ──────────────────────────────────────────────────────────────
-// Google Cloud Console (Web App client) only accepts https:// URIs.
-// The Expo auth proxy IS https — add this exact URL to Google Cloud Console:
-//   https://auth.expo.io/@anonymous/wellbuddy
-//
-// If you log into Expo CLI (`npx expo login`), replace @anonymous with your username.
-const REDIRECT_URI = 'https://auth.expo.io/@anonymous/wellbuddy';
-
 export const useGoogleFit = () => {
   const [isConnected, setIsConnected] = useState(false);
   const [fitData, setFitData] = useState<FitnessData | null>(null);
@@ -45,20 +24,7 @@ export const useGoogleFit = () => {
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [request, response, promptAsync] = AuthSession.useAuthRequest(
-    {
-      responseType: AuthSession.ResponseType.Token,
-      clientId: WEB_CLIENT_ID,
-      scopes: SCOPES,
-      redirectUri: REDIRECT_URI,
-      extraParams: {
-        access_type: 'online',
-        prompt: 'consent',
-        include_granted_scopes: 'true',
-      },
-    },
-    DISCOVERY
-  );
+
 
   // ── Check existing connection on mount ──────────────────────────────────
   useEffect(() => {
@@ -69,32 +35,7 @@ export const useGoogleFit = () => {
     })();
   }, []);
 
-  // ── Handle OAuth callback ─────────────────────────────────────────────────
-  useEffect(() => {
-    if (!response) return;
 
-    if (response.type === 'success') {
-      const token: string | undefined =
-        (response.params as Record<string, string>)?.access_token ??
-        (response.authentication as any)?.accessToken;
-
-      const expiresIn: number =
-        parseInt((response.params as Record<string, string>)?.expires_in || '3600', 10);
-
-      if (token) {
-        handleTokenReceived(token, expiresIn);
-      } else {
-        setError('Authorized but no token returned. Check client type is "Web Application".');
-        setConnecting(false);
-      }
-    } else if (response.type === 'error') {
-      const desc = (response as any).error?.description || 'Authorization was denied.';
-      setError(`Google Fit: ${desc}`);
-      setConnecting(false);
-    } else {
-      setConnecting(false); // dismiss or cancel
-    }
-  }, [response]);
 
   const handleTokenReceived = useCallback(async (token: string, expiresIn: number) => {
     try {
@@ -112,12 +53,25 @@ export const useGoogleFit = () => {
     setError(null);
     setConnecting(true);
     try {
-      await promptAsync({ showInRecents: true });
+      await GoogleSignin.hasPlayServices();
+      const scopesResponse = await GoogleSignin.addScopes({ scopes: SCOPES });
+      if (scopesResponse) {
+        const tokens = await GoogleSignin.getTokens();
+        if (tokens.accessToken) {
+          await handleTokenReceived(tokens.accessToken, 3600);
+        } else {
+          setError('Google Fit: No access token returned.');
+          setConnecting(false);
+        }
+      } else {
+        setError('Google Fit: Authorization cancelled or denied.');
+        setConnecting(false);
+      }
     } catch (err: any) {
-      setError(err.message);
+      setError(err.message || 'Failed to connect to Google Fit');
       setConnecting(false);
     }
-  }, [promptAsync]);
+  }, [handleTokenReceived]);
 
   const disconnect = useCallback(async () => {
     await disconnectGoogleFit();
@@ -148,7 +102,7 @@ export const useGoogleFit = () => {
     loading,
     connecting,
     error,
-    redirectUri: REDIRECT_URI,
+    redirectUri: '',
     connect,
     disconnect,
     refresh: loadFitData,

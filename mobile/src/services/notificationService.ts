@@ -83,7 +83,9 @@ export const scheduleLocalNotification = async (
       body, 
       data, 
       sound: true, 
-      channelId: 'medicine_reminders' 
+      android: {
+        channelId: 'medicine_reminders',
+      },
     },
     trigger: { date: triggerDate },
   });

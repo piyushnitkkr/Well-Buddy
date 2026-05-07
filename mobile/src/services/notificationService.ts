@@ -78,7 +78,13 @@ export const scheduleLocalNotification = async (
   data: Record<string, string> = {}
 ): Promise<void> => {
   await Notifications.scheduleNotificationAsync({
-    content: { title, body, data, sound: 'default' },
+    content: { 
+      title, 
+      body, 
+      data, 
+      sound: true, 
+      channelId: 'medicine_reminders' 
+    },
     trigger: { date: triggerDate },
   });
 };

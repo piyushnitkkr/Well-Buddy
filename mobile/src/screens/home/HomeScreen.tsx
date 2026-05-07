@@ -8,7 +8,7 @@ import {
   StatusBar,
   Modal,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { MainTabParamList } from '../../navigation/MainNavigator';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -57,11 +57,19 @@ const HomeScreen = () => {
   const [menuVisible, setMenuVisible] = useState(false);
 
   // Stats Data
-  const { todayRecord } = useHealthData();
-  const { fitData } = useGoogleFit();
-  const { medicines } = useMedicines();
+  const { todayRecord, refresh: refreshHealth } = useHealthData();
+  const { fitData, refresh: refreshFit } = useGoogleFit();
+  const { medicines, refetch: refreshMeds } = useMedicines();
 
-  const stepsCount = todayRecord?.steps || fitData?.steps || 0;
+  useFocusEffect(
+    React.useCallback(() => {
+      refreshHealth();
+      refreshFit();
+      refreshMeds();
+    }, [refreshHealth, refreshFit, refreshMeds])
+  );
+
+  const stepsCount = fitData?.steps || todayRecord?.steps || 0;
   const moodScore = todayRecord?.moodScore || 0;
   const waterLiters = todayRecord?.waterIntakeLiters || 0;
   

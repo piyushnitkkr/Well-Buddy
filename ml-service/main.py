@@ -5,7 +5,7 @@ import os
 
 load_dotenv()
 
-from routers import chat, predict, sentiment
+from routers import chat, predict, sentiment, ocr
 
 app = FastAPI(
     title="WellBuddy ML Service",
@@ -28,6 +28,7 @@ app.add_middleware(
 app.include_router(chat.router, prefix="/chat", tags=["Chatbot"])
 app.include_router(predict.router, prefix="/predict", tags=["Health Prediction"])
 app.include_router(sentiment.router, prefix="/sentiment", tags=["Sentiment"])
+app.include_router(ocr.router, prefix="/ocr", tags=["OCR Refinement"])
 
 # ── Health Check ──────────────────────────────────────────────────────────────
 @app.get("/health", tags=["Health"])

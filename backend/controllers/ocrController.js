@@ -65,4 +65,27 @@ const deleteOcrRecord = async (req, res, next) => {
   }
 };
 
-module.exports = { saveOcrRecord, getOcrHistory, deleteOcrRecord };
+const axios = require('axios');
+
+/**
+ * @route  POST /api/v1/ocr/refine
+ * @desc   Refine OCR raw text using Gemini ML service
+ */
+const refineOcr = async (req, res, next) => {
+  try {
+    const { text } = req.body;
+    if (!text) {
+      return res.status(400).json({ success: false, message: 'Text is required.' });
+    }
+
+    const ML_URL = process.env.ML_SERVICE_URL || 'http://localhost:8000';
+    const response = await axios.post(`${ML_URL}/ocr/refine`, { text });
+
+    res.status(200).json(response.data);
+  } catch (error) {
+    console.error('OCR Refinement Proxy Error:', error.message);
+    res.status(200).json({ medicines: [] }); // Fallback to empty instead of 500
+  }
+};
+
+module.exports = { saveOcrRecord, getOcrHistory, deleteOcrRecord, refineOcr };

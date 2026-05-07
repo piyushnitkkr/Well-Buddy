@@ -13,9 +13,9 @@ const registerUser = async (req, res, next) => {
     // Check if user already exists
     const existing = await User.findOne({ uid });
     if (existing) {
-      return res.status(409).json({
-        success: false,
-        message: 'User already registered.',
+      return res.status(200).json({
+        success: true,
+        message: 'Welcome back!',
         user: existing,
       });
     }

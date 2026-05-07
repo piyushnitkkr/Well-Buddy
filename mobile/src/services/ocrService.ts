@@ -30,3 +30,11 @@ export const getOcrHistory = async (): Promise<OcrRecord[]> => {
 export const deleteOcrRecord = async (id: string): Promise<void> => {
   await api.delete(`/ocr/${id}`);
 };
+
+// Refine OCR text using Gemini
+export const refineOcr = async (text: string): Promise<ParsedMedicine[]> => {
+  // We call the ML service directly or via proxy. 
+  // For now, let's assume the backend has a proxy at /api/v1/ocr/refine
+  const { data } = await api.post('/ocr/refine', { text });
+  return data.medicines;
+};

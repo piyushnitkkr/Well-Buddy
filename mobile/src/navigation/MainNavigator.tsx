@@ -86,8 +86,10 @@ const MainNavigator = () => {
         name="Profile"
         component={ProfileScreen}
         options={{
+          title: 'Health',
+          tabBarLabel: 'Health',
           tabBarIcon: ({ focused }) => (
-            <TabIcon emoji="👤" label="Profile" focused={focused} />
+            <TabIcon emoji="📊" label="Health" focused={focused} />
           ),
         }}
       />

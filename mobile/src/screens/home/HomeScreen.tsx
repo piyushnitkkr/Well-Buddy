@@ -93,7 +93,7 @@ const HomeScreen = () => {
                       navigation.navigate('Profile');
                     }}
                   >
-                    <Text style={styles.dropdownItemText}>👤 Edit Profile</Text>
+                    <Text style={[styles.dropdownItemText, { color: Colors.textPrimary }]}>👤 Edit Profile</Text>
                   </TouchableOpacity>
                   <TouchableOpacity 
                     style={styles.dropdownItem} 
@@ -102,7 +102,7 @@ const HomeScreen = () => {
                       logout();
                     }}
                   >
-                    <Text style={styles.dropdownItemText}>🚪 Sign Out</Text>
+                    <Text style={[styles.dropdownItemText, { color: Colors.danger }]}>🚪 Sign Out</Text>
                   </TouchableOpacity>
                 </View>
               </TouchableOpacity>
@@ -164,15 +164,15 @@ const HomeScreen = () => {
             />
             <QuickCard
               emoji="📊"
-              title="Profile"
-              subtitle="View your profile"
+              title="Health"
+              subtitle="View your stats"
               gradient={['#0c4a6e', '#1e3a5f']}
               onPress={() => navigation.navigate('Profile')}
             />
           </View>
         </View>
 
-        {/* ── Health Tip ──────────────────────────────────────────── */}
+        {/* ── Daily Tip ────────────────────────────────────────── */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>💡 Daily Tip</Text>
           <View style={styles.tipCard}>
@@ -282,7 +282,6 @@ const styles = StyleSheet.create({
   dropdownItemText: {
     fontFamily: FontFamily.medium,
     fontSize: FontSize.md,
-    color: Colors.danger,
   },
 });
 

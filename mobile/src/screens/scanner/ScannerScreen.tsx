@@ -16,7 +16,7 @@ import { Colors } from '../../theme/colors';
 import { FontFamily, FontSize } from '../../theme/typography';
 import { Spacing, Radius } from '../../theme/spacing';
 import { parsePrescriptionText } from '../../utils/prescriptionParser';
-import { saveOcrRecord } from '../../services/ocrService';
+import { saveOcrRecord, refineOcr } from '../../services/ocrService';
 
 type Props = { navigation: NativeStackNavigationProp<ScannerStackParamList, 'Scanner'> };
 
@@ -77,14 +77,22 @@ const ScannerScreen: React.FC<Props> = ({ navigation }) => {
       return;
     }
 
-    const parsed = parsePrescriptionText(result.text);
+    // Use Gemini to refine the raw text into structured medicines
+    let parsed = [];
+    try {
+      parsed = await refineOcr(result.text);
+    } catch (e) {
+      // Fallback to local regex parser if AI fails
+      parsed = parsePrescriptionText(result.text);
+    }
+
     const confidence = Math.min(100, Math.round(((result.blocks?.length || 1) / 5) * 100));
 
     // Save to history (non-blocking)
     saveOcrRecord({ rawText: result.text, parsedMedicines: parsed, source, confidence }).catch(() => {});
 
     if (parsed.length === 0) {
-      Alert.alert('No Medicines Found', 'Text was found but no medicine names detected. Try a clearer image.');
+      Alert.alert('No Medicines Found', 'No medicine names detected. Try a clearer image or add manually.');
       return;
     }
 

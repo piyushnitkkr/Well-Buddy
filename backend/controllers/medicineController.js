@@ -4,22 +4,28 @@ const User = require('../models/User');
 // ── Helper: calculate next reminder time ──────────────────────────────────────
 const calculateNextReminder = (times, frequency) => {
   const now = new Date();
-  const today = now.toISOString().split('T')[0];
+  
+  // Create candidates for today
+  const candidates = times.map(time => {
+    const [hours, minutes] = time.split(':').map(Number);
+    const d = new Date(now);
+    d.setHours(hours, minutes, 0, 0);
+    return d;
+  }).sort((a, b) => a - b);
 
-  const sorted = [...times].sort();
-
-  // Find the next time slot today that is in the future
-  for (const time of sorted) {
-    const candidate = new Date(`${today}T${time}:00`);
+  // Find the first future one today
+  for (const candidate of candidates) {
     if (candidate > now) return candidate;
   }
 
-  // All times passed today → jump to tomorrow (or +7 days for weekly)
-  const daysAhead = frequency === 'weekly' ? 7 : 1;
-  const nextDay = new Date(now);
-  nextDay.setDate(nextDay.getDate() + daysAhead);
-  const nextDate = nextDay.toISOString().split('T')[0];
-  return new Date(`${nextDate}T${sorted[0]}:00`);
+  // No more today → jump to tomorrow (or +7 days for weekly)
+  const nextOccurrence = new Date(candidates[0]);
+  if (frequency === 'weekly') {
+    nextOccurrence.setDate(nextOccurrence.getDate() + 7);
+  } else {
+    nextOccurrence.setDate(nextOccurrence.getDate() + 1);
+  }
+  return nextOccurrence;
 };
 
 // ── Helper: get MongoDB _id from Firebase uid ─────────────────────────────────

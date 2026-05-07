@@ -88,7 +88,8 @@ async def chat(request: ChatRequest):
     # 4. Generate AI response
     try:
         response = client.models.generate_content(
-            model='gemini-2.5-flash',
+            #model='gemini-2.5-flash',
+            model = 'gemma-3-27b-it',
             contents=contents,
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_INSTRUCTION,

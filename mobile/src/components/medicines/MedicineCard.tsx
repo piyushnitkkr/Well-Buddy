@@ -85,7 +85,7 @@ const MedicineCard: React.FC<MedicineCardProps> = ({
         )}
       </View>
 
-      {/* Action buttons — always visible for logging */}
+      {/* Action buttons */}
       <View style={styles.actions}>
         <TouchableOpacity onPress={onTaken} style={[styles.actionBtn, styles.takenBtn]}>
           <Text style={styles.actionText}>✅ Taken</Text>

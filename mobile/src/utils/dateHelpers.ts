@@ -40,11 +40,12 @@ export const toRelativeDate = (date: Date | string): string => {
 };
 
 /**
- * Get time from now in a human-readable string: "in 5 min", "2 hrs ago"
+ * Get time from now in a human-readable string: "in 5 min", "at 08:30 PM"
  */
 export const timeFromNow = (date: Date | string): string => {
   const d = typeof date === 'string' ? new Date(date) : date;
-  const diff = d.getTime() - Date.now();
+  const now = new Date();
+  const diff = d.getTime() - now.getTime();
   const absDiff = Math.abs(diff);
   const isFuture = diff > 0;
 
@@ -53,6 +54,12 @@ export const timeFromNow = (date: Date | string): string => {
 
   if (minutes < 1) return 'just now';
   if (minutes < 60) return isFuture ? `in ${minutes} min` : `${minutes} min ago`;
+  
+  // For future reminders today, show the exact time
+  if (isFuture && hours < 24) {
+    return `at ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+  }
+
   if (hours < 24) return isFuture ? `in ${hours} hr` : `${hours} hr ago`;
   return toRelativeDate(d);
 };
@@ -66,6 +73,7 @@ export const getGreeting = (): { text: string; emoji: string } => {
   if (hour < 17) return { text: 'Good Afternoon', emoji: '🌤️' };
   return { text: 'Good Evening', emoji: '🌙' };
 };
+
 /**
  * Calculate the next reminder time based on scheduled times and frequency
  */

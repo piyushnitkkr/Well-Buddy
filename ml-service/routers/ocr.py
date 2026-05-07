@@ -37,6 +37,7 @@ For each medicine, extract:
 2. dosage: Strength (e.g., '500mg', '10ml').
 3. form: One of ['tablet', 'capsule', 'syrup', 'injection', 'drops', 'other'].
 4. frequency: One of ['once_daily', 'twice_daily', 'thrice_daily', 'weekly', 'as_needed']. 
+   - DEFAULT to 'once_daily' if not clearly specified in the text.
    - '1-0-1' or 'bd' means 'twice_daily'
    - '1-1-1' or 'tds' means 'thrice_daily'
    - '1-0-0' or 'od' means 'once_daily'
@@ -56,8 +57,8 @@ async def refine_ocr(request: OCRRefineRequest):
 
     try:
         response = client.models.generate_content(
-            model='gemini-2.5-flash',
-            #model = 'models/gemma-4-31b-it',
+            #model='gemini-2.5-flash',
+            model = 'models/gemma-4-31b-it',
             contents=[types.Content(role='user', parts=[types.Part.from_text(text=REFINEMENT_PROMPT.format(text=request.text))])],
             config=types.GenerateContentConfig(
                 temperature=0.1,

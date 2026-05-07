@@ -17,6 +17,9 @@ import { FontFamily, FontSize } from '../../theme/typography';
 import { Spacing, Radius, Shadow } from '../../theme/spacing';
 import useAuth from '../../hooks/useAuth';
 import { getGreeting } from '../../utils/dateHelpers';
+import { useHealthData } from '../../hooks/useHealthData';
+import { useGoogleFit } from '../../hooks/useGoogleFit';
+import useMedicines from '../../hooks/useMedicines';
 
 const QuickCard = ({
   emoji,
@@ -52,6 +55,27 @@ const HomeScreen = () => {
   const { text: greetingText, emoji: greetEmoji } = getGreeting();
   const navigation = useNavigation<BottomTabNavigationProp<MainTabParamList>>();
   const [menuVisible, setMenuVisible] = useState(false);
+
+  // Stats Data
+  const { todayRecord } = useHealthData();
+  const { steps: fitSteps } = useGoogleFit();
+  const { medicines } = useMedicines();
+
+  const stepsCount = todayRecord?.steps || fitSteps || 0;
+  const moodScore = todayRecord?.moodScore || 0;
+  const waterLiters = todayRecord?.waterIntakeLiters || 0;
+  
+  // Calculate meds adherence for today (simplified)
+  const totalMeds = medicines.length;
+  const takenMeds = medicines.filter(m => {
+    const todayLog = m.adherenceLog?.find(l => {
+      const logDate = new Date(l.date).toDateString();
+      const todayDate = new Date().toDateString();
+      return logDate === todayDate && l.status === 'taken';
+    });
+    return !!todayLog;
+  }).length;
+  const medsStat = totalMeds > 0 ? `${takenMeds}/${totalMeds}` : '--';
 
   return (
     <View style={styles.container}>
@@ -111,10 +135,10 @@ const HomeScreen = () => {
 
           {/* Daily stats bar */}
           <View style={styles.statsRow}>
-            <StatBadge value="--" label="Steps" color={Colors.accentLight} />
-            <StatBadge value="--" label="Mood" color={Colors.moodHappy} />
-            <StatBadge value="--" label="Meds" color={Colors.primaryLight} />
-            <StatBadge value="--" label="Water" color="#38bdf8" />
+            <StatBadge value={stepsCount > 0 ? (stepsCount / 1000).toFixed(1) + 'k' : '--'} label="Steps" color={Colors.accentLight} />
+            <StatBadge value={moodScore > 0 ? moodScore.toString() : '--'} label="Mood" color={Colors.moodHappy} />
+            <StatBadge value={medsStat} label="Meds" color={Colors.primaryLight} />
+            <StatBadge value={waterLiters > 0 ? waterLiters.toFixed(1) + 'L' : '--'} label="Water" color="#38bdf8" />
           </View>
         </LinearGradient>
 

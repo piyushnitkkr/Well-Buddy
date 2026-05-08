@@ -118,11 +118,8 @@ const AddMedicineScreen: React.FC<Props> = ({ navigation, route }) => {
   };
 
   const handleTimeChange = (event: any, selectedDate?: Date) => {
-    if (Platform.OS === 'android') {
-      setShowPicker(false);
-    }
-    
-    if (event.type === 'set' && selectedDate) {
+    setShowPicker(Platform.OS === 'ios');
+    if (selectedDate) {
       const hours = selectedDate.getHours().toString().padStart(2, '0');
       const minutes = selectedDate.getMinutes().toString().padStart(2, '0');
       const timeStr = `${hours}:${minutes}`;
@@ -130,17 +127,6 @@ const AddMedicineScreen: React.FC<Props> = ({ navigation, route }) => {
       const newTimes = [...times];
       newTimes[editingTimeIndex] = timeStr;
       setTimes(newTimes);
-    } else if (Platform.OS === 'ios') {
-      // For iOS, we might keep it open if we want inline, 
-      // but usually we set it on change too.
-      if (selectedDate) {
-        const hours = selectedDate.getHours().toString().padStart(2, '0');
-        const minutes = selectedDate.getMinutes().toString().padStart(2, '0');
-        const timeStr = `${hours}:${minutes}`;
-        const newTimes = [...times];
-        newTimes[editingTimeIndex] = timeStr;
-        setTimes(newTimes);
-      }
     }
   };
 

@@ -8,7 +8,7 @@ import {
   StatusBar,
   Modal,
 } from 'react-native';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { MainTabParamList } from '../../navigation/MainNavigator';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -57,17 +57,9 @@ const HomeScreen = () => {
   const [menuVisible, setMenuVisible] = useState(false);
 
   // Stats Data
-  const { todayRecord, refresh: refreshHealth } = useHealthData();
-  const { fitData, refresh: refreshFit } = useGoogleFit();
-  const { medicines, refetch: refreshMeds } = useMedicines();
-
-  useFocusEffect(
-    React.useCallback(() => {
-      refreshHealth();
-      refreshFit();
-      refreshMeds();
-    }, [refreshHealth, refreshFit, refreshMeds])
-  );
+  const { todayRecord } = useHealthData();
+  const { fitData } = useGoogleFit();
+  const { medicines } = useMedicines();
 
   const stepsCount = fitData?.steps || todayRecord?.steps || 0;
   const moodScore = todayRecord?.moodScore || 0;
@@ -98,47 +90,13 @@ const HomeScreen = () => {
               <Text style={styles.greeting}>{greetEmoji} {greetingText}</Text>
               <Text style={styles.userName}>{backendUser?.name || 'Friend'} 👋</Text>
             </View>
-            <TouchableOpacity onPress={() => setMenuVisible(true)} style={styles.avatarBtn}>
-              <Text style={styles.avatarText}>
-                {(backendUser?.name?.[0] || 'U').toUpperCase()}
-              </Text>
+            <TouchableOpacity style={styles.avatarBtn} onPress={() => setMenuVisible(true)}>
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>
+                  {(backendUser?.name || 'U').charAt(0).toUpperCase()}
+                </Text>
+              </View>
             </TouchableOpacity>
-
-            <Modal
-              visible={menuVisible}
-              transparent={true}
-              animationType="fade"
-              onRequestClose={() => setMenuVisible(false)}
-            >
-              <TouchableOpacity 
-                style={styles.modalOverlay} 
-                activeOpacity={1} 
-                onPress={() => setMenuVisible(false)}
-              >
-                <View style={styles.dropdownMenu}>
-                  <Text style={styles.dropdownTitle}>{backendUser?.email || 'User'}</Text>
-                  <View style={styles.dropdownDivider} />
-                  <TouchableOpacity 
-                    style={styles.dropdownItem} 
-                    onPress={() => {
-                      setMenuVisible(false);
-                      navigation.navigate('Profile');
-                    }}
-                  >
-                    <Text style={[styles.dropdownItemText, { color: Colors.textPrimary }]}>👤 Edit Profile</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity 
-                    style={styles.dropdownItem} 
-                    onPress={() => {
-                      setMenuVisible(false);
-                      logout();
-                    }}
-                  >
-                    <Text style={[styles.dropdownItemText, { color: Colors.danger }]}>🚪 Sign Out</Text>
-                  </TouchableOpacity>
-                </View>
-              </TouchableOpacity>
-            </Modal>
           </View>
 
           {/* Daily stats bar */}
@@ -150,170 +108,261 @@ const HomeScreen = () => {
           </View>
         </LinearGradient>
 
-        {/* ── Today's Summary ─────────────────────────────────────── */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Today's Overview</Text>
-          <View style={styles.summaryCard}>
-            <LinearGradient
-              colors={['#1e293b', '#263144']}
-              style={styles.summaryGradient}
-            >
-              <Text style={styles.summaryIcon}>📋</Text>
-              <View style={styles.summaryText}>
-                <Text style={styles.summaryTitle}>No data logged yet</Text>
-                <Text style={styles.summarySubtitle}>
-                  Log your health data to get personalized insights and AI predictions.
-                </Text>
-              </View>
-            </LinearGradient>
-          </View>
-        </View>
-
-        {/* ── Quick Actions ───────────────────────────────────────── */}
-        <View style={styles.section}>
+        <View style={styles.content}>
+          {/* Quick Actions */}
           <Text style={styles.sectionTitle}>Quick Actions</Text>
           <View style={styles.quickGrid}>
             <QuickCard
               emoji="💊"
-              title="Medicines"
-              subtitle="Add & track your meds"
-              gradient={['#4f46e5', '#7c3aed']}
+              title="Add Med"
+              subtitle="New reminder"
+              gradient={['#6366f1', '#4f46e5']}
               onPress={() => navigation.navigate('Medicines')}
             />
             <QuickCard
-              emoji="🧠"
-              title="Chat"
-              subtitle="Talk to your AI buddy"
-              gradient={['#0f766e', '#0891b2']}
+              emoji="🤖"
+              title="AI Chat"
+              subtitle="Health buddy"
+              gradient={['#10b981', '#059669']}
               onPress={() => navigation.navigate('Chat')}
             />
             <QuickCard
-              emoji="📷"
-              title="Scan Rx"
-              subtitle="Scan a prescription"
-              gradient={['#7c3aed', '#c026d3']}
+              emoji="📸"
+              title="Scan"
+              subtitle="Prescription"
+              gradient={['#f59e0b', '#d97706']}
               onPress={() => navigation.navigate('Scanner')}
             />
             <QuickCard
               emoji="📊"
               title="Health"
-              subtitle="View your stats"
-              gradient={['#0c4a6e', '#1e3a5f']}
+              subtitle="Dashboard"
+              gradient={['#8b5cf6', '#7c3aed']}
               onPress={() => navigation.navigate('Health')}
             />
           </View>
-        </View>
 
-        {/* ── Daily Tip ────────────────────────────────────────── */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>💡 Daily Tip</Text>
-          <View style={styles.tipCard}>
-            <Text style={styles.tipText}>
-              "Drinking a glass of water first thing in the morning kick-starts your metabolism 
-              and helps flush out toxins. Try it tomorrow! 💧"
+          {/* Insights Card */}
+          <View style={styles.insightCard}>
+            <Text style={styles.insightTitle}>🤖 AI Buddy Insights</Text>
+            <Text style={styles.insightText}>
+              {todayRecord?.predictions?.recommendations?.[0] || "Loading your health insights..."}
             </Text>
           </View>
         </View>
-
-        <View style={{ height: Spacing['2xl'] }} />
       </ScrollView>
+
+      {/* ── User Menu Modal ─────────────────────────────────────── */}
+      <Modal
+        visible={menuVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setMenuVisible(false)}
+      >
+        <TouchableOpacity 
+          style={styles.modalOverlay} 
+          activeOpacity={1} 
+          onPress={() => setMenuVisible(false)}
+        >
+          <View style={styles.menuContent}>
+            <TouchableOpacity 
+              style={styles.menuItem} 
+              onPress={() => {
+                setMenuVisible(false);
+                navigation.navigate('Profile');
+              }}
+            >
+              <Text style={styles.menuEmoji}>👤</Text>
+              <Text style={styles.menuText}>Edit Profile</Text>
+            </TouchableOpacity>
+            
+            <View style={styles.menuDivider} />
+            
+            <TouchableOpacity 
+              style={[styles.menuItem, { marginTop: 4 }]} 
+              onPress={() => {
+                setMenuVisible(false);
+                logout();
+              }}
+            >
+              <Text style={styles.menuEmoji}>🚪</Text>
+              <Text style={[styles.menuText, { color: Colors.danger }]}>Sign Out</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.bg },
-  scroll: { flexGrow: 1 },
-
-  // Header
-  header: { paddingTop: 56, paddingBottom: Spacing.xl, paddingHorizontal: Spacing.base },
-  headerTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: Spacing.xl },
-  greeting: { fontFamily: FontFamily.regular, fontSize: FontSize.sm, color: Colors.textSecondary },
-  userName: { fontFamily: FontFamily.bold, fontSize: FontSize['2xl'], color: Colors.textPrimary, marginTop: 2 },
-  avatarBtn: {
-    width: 44, height: 44, borderRadius: 22,
-    backgroundColor: Colors.primary,
-    alignItems: 'center', justifyContent: 'center',
+  scroll: { paddingBottom: Spacing.xl },
+  header: {
+    paddingTop: 60,
+    paddingBottom: Spacing.xl,
+    paddingHorizontal: Spacing.base,
+    borderBottomLeftRadius: Radius['3xl'],
+    borderBottomRightRadius: Radius['3xl'],
   },
-  avatarText: { fontFamily: FontFamily.bold, fontSize: FontSize.md, color: Colors.white },
-
-  // Stats
-  statsRow: { flexDirection: 'row', gap: Spacing.sm },
-  statBadge: {
-    flex: 1, alignItems: 'center', paddingVertical: Spacing.md,
-    backgroundColor: Colors.bgCard, borderRadius: Radius.md, borderWidth: 1,
+  headerTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.xl,
   },
-  statValue: { fontFamily: FontFamily.bold, fontSize: FontSize.lg },
-  statLabel: { fontFamily: FontFamily.regular, fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2 },
-
-  // Sections
-  section: { paddingHorizontal: Spacing.base, marginTop: Spacing.xl },
-  sectionTitle: { fontFamily: FontFamily.semiBold, fontSize: FontSize.md, color: Colors.textPrimary, marginBottom: Spacing.md },
-
-  // Summary card
-  summaryCard: { borderRadius: Radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: Colors.border },
-  summaryGradient: { flexDirection: 'row', alignItems: 'center', padding: Spacing.lg, gap: Spacing.md },
-  summaryIcon: { fontSize: 36 },
-  summaryText: { flex: 1 },
-  summaryTitle: { fontFamily: FontFamily.semiBold, fontSize: FontSize.base, color: Colors.textPrimary },
-  summarySubtitle: { fontFamily: FontFamily.regular, fontSize: FontSize.sm, color: Colors.textSecondary, marginTop: 4, lineHeight: 20 },
-
-  // Quick grid
-  quickGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  quickCard: { width: '47.5%', borderRadius: Radius.lg, overflow: 'hidden', ...Shadow.md },
-  quickCardGradient: { padding: Spacing.base, minHeight: 110, justifyContent: 'flex-end' },
-  quickEmoji: { fontSize: 28, marginBottom: Spacing.sm },
-  quickTitle: { fontFamily: FontFamily.semiBold, fontSize: FontSize.base, color: Colors.white },
-  quickSubtitle: { fontFamily: FontFamily.regular, fontSize: FontSize.xs, color: 'rgba(255,255,255,0.7)', marginTop: 2 },
-
-  // Tip
-  tipCard: {
-    backgroundColor: Colors.bgCard, borderRadius: Radius.lg, padding: Spacing.lg,
-    borderWidth: 1, borderColor: Colors.border,
-    borderLeftWidth: 3, borderLeftColor: Colors.accent,
-  },
-  tipText: {
-    fontFamily: FontFamily.medium,
-    fontSize: FontSize.md,
+  greeting: {
+    fontFamily: FontFamily.regular,
+    fontSize: FontSize.sm,
     color: Colors.textSecondary,
-    lineHeight: 22,
-    fontStyle: 'italic'
+    opacity: 0.9,
   },
+  userName: {
+    fontFamily: FontFamily.bold,
+    fontSize: FontSize.xl,
+    color: Colors.textPrimary,
+  },
+  avatarBtn: {
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: Colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: Colors.bgCard,
+  },
+  avatarText: {
+    fontFamily: FontFamily.bold,
+    fontSize: FontSize.lg,
+    color: Colors.white,
+  },
+  statsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
+  },
+  statBadge: {
+    flex: 1,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderRadius: Radius.lg,
+    padding: Spacing.sm,
+    alignItems: 'center',
+    borderWidth: 1,
+  },
+  statValue: {
+    fontFamily: FontFamily.bold,
+    fontSize: FontSize.base,
+    marginBottom: 2,
+  },
+  statLabel: {
+    fontFamily: FontFamily.medium,
+    fontSize: 10,
+    color: Colors.textSecondary,
+  },
+  content: {
+    padding: Spacing.base,
+  },
+  sectionTitle: {
+    fontFamily: FontFamily.bold,
+    fontSize: FontSize.lg,
+    color: Colors.textPrimary,
+    marginBottom: Spacing.md,
+    marginTop: Spacing.sm,
+  },
+  quickGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.md,
+  },
+  quickCard: {
+    width: '47%',
+    aspectRatio: 1,
+    borderRadius: Radius.xl,
+    overflow: 'hidden',
+    ...Shadow.md,
+  },
+  quickCardGradient: {
+    flex: 1,
+    padding: Spacing.md,
+    justifyContent: 'flex-end',
+  },
+  quickEmoji: {
+    fontSize: 28,
+    marginBottom: Spacing.xs,
+  },
+  quickTitle: {
+    fontFamily: FontFamily.bold,
+    fontSize: FontSize.base,
+    color: Colors.white,
+  },
+  quickSubtitle: {
+    fontFamily: FontFamily.regular,
+    fontSize: 10,
+    color: Colors.white,
+    opacity: 0.8,
+  },
+  insightCard: {
+    backgroundColor: Colors.bgCard,
+    borderRadius: Radius.xl,
+    padding: Spacing.lg,
+    marginTop: Spacing.xl,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    ...Shadow.sm,
+  },
+  insightTitle: {
+    fontFamily: FontFamily.bold,
+    fontSize: FontSize.base,
+    color: Colors.primaryLight,
+    marginBottom: Spacing.sm,
+  },
+  insightText: {
+    fontFamily: FontFamily.regular,
+    fontSize: FontSize.sm,
+    color: Colors.textSecondary,
+    lineHeight: 20,
+  },
+  // Modal Styles
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  dropdownMenu: {
-    position: 'absolute',
-    top: 60,
-    right: 20,
+  menuContent: {
+    width: 200,
     backgroundColor: Colors.bgCard,
-    borderRadius: Radius.md,
+    borderRadius: Radius.xl,
     padding: Spacing.sm,
-    minWidth: 150,
-    elevation: 5,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
+    ...Shadow.lg,
   },
-  dropdownTitle: {
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.md,
+    borderRadius: Radius.lg,
+  },
+  menuEmoji: {
+    fontSize: 18,
+    marginRight: Spacing.md,
+  },
+  menuText: {
     fontFamily: FontFamily.medium,
-    fontSize: FontSize.sm,
-    color: Colors.textSecondary,
-    padding: Spacing.sm,
+    fontSize: FontSize.base,
+    color: Colors.textPrimary,
   },
-  dropdownDivider: {
+  menuDivider: {
     height: 1,
     backgroundColor: Colors.border,
-    marginVertical: Spacing.xs,
-  },
-  dropdownItem: {
-    padding: Spacing.sm,
-  },
-  dropdownItemText: {
-    fontFamily: FontFamily.medium,
-    fontSize: FontSize.md,
+    marginHorizontal: Spacing.sm,
   },
 });
 

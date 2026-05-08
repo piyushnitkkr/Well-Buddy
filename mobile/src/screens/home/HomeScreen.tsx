@@ -8,7 +8,7 @@ import {
   StatusBar,
   Modal,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { MainTabParamList } from '../../navigation/MainNavigator';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -55,11 +55,25 @@ const HomeScreen = () => {
   const { text: greetingText, emoji: greetEmoji } = getGreeting();
   const navigation = useNavigation<BottomTabNavigationProp<MainTabParamList>>();
   const [menuVisible, setMenuVisible] = useState(false);
+  const lastRefresh = React.useRef(Date.now());
 
   // Stats Data
-  const { todayRecord } = useHealthData();
-  const { fitData } = useGoogleFit();
-  const { medicines } = useMedicines();
+  const { todayRecord, refresh: refreshHealth } = useHealthData();
+  const { fitData, refresh: refreshFit } = useGoogleFit();
+  const { medicines, refetch: refreshMeds } = useMedicines();
+
+  useFocusEffect(
+    React.useCallback(() => {
+      const now = Date.now();
+      // Only refresh if data is older than 60 seconds to avoid lag
+      if (now - lastRefresh.current > 60000) {
+        refreshHealth();
+        refreshFit();
+        refreshMeds();
+        lastRefresh.current = now;
+      }
+    }, [refreshHealth, refreshFit, refreshMeds])
+  );
 
   const stepsCount = fitData?.steps || todayRecord?.steps || 0;
   const moodScore = todayRecord?.moodScore || 0;

@@ -56,13 +56,14 @@ const ScanConfirmScreen: React.FC<Props> = ({ navigation, route }) => {
       if (!selected[i]) continue;
       const med = parsedMedicines[i];
       try {
+        const freqValue = med.frequencyValue || med.frequency || 'once_daily';
         await addMedicine({
           name: med.name,
           dosage: med.dosage,
           form: med.form as any,
-          frequency: med.frequencyValue,
-          times: FREQ_TIMES[med.frequencyValue] || ['08:00'],
-          notes: med.duration ? `For ${med.duration}` : '',
+          frequency: freqValue,
+          times: FREQ_TIMES[freqValue] || ['08:00'],
+          notes: med.notes || (med.duration ? `For ${med.duration}` : ''),
           fromOcr: true,
         });
         count++;

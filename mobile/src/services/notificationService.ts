@@ -69,6 +69,49 @@ export const setupNotificationListener = (
 };
 
 /**
+ * Cancel all scheduled notifications for a specific medicine.
+ */
+export const cancelMedicineNotifications = async (medicineId: string): Promise<void> => {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  for (const notification of scheduled) {
+    const data = notification.content.data as any;
+    if (data?.medicineId === medicineId) {
+      await Notifications.cancelScheduledNotificationAsync(notification.identifier);
+    }
+  }
+};
+
+/**
+ * Schedule recurring daily notifications for a medicine's time slots.
+ */
+export const scheduleMedicineNotifications = async (medicine: any): Promise<void> => {
+  // 1. Clear existing ones first
+  await cancelMedicineNotifications(medicine._id);
+
+  // 2. Schedule for each time slot
+  for (let i = 0; i < medicine.times.length; i++) {
+    const time = medicine.times[i];
+    const [hour, minute] = time.split(':').map(Number);
+
+    await Notifications.scheduleNotificationAsync({
+      identifier: `${medicine._id}_${i}`,
+      content: {
+        title: `💊 Time for ${medicine.name}`,
+        body: `Dosage: ${medicine.dosage}. Tap to log.`,
+        data: { medicineId: medicine._id },
+        sound: true,
+        ...(Platform.OS === 'android' ? { channelId: 'medicine_reminders' } : {}),
+      } as any,
+      trigger: {
+        hour,
+        minute,
+        repeats: true,
+      },
+    });
+  }
+};
+
+/**
  * Schedule a local fallback notification (for offline use).
  */
 export const scheduleLocalNotification = async (

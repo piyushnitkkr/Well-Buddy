@@ -3,18 +3,17 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import Optional, List
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
-from google import genai
-from google.genai import types
+from groq import Groq
 
 router = APIRouter()
 analyzer = SentimentIntensityAnalyzer()
 
-# Initialize Gemini Client (Requires GEMINI_API_KEY in .env)
+# Initialize Groq Client (Requires GROQ_API_KEY in .env)
 try:
-    client = genai.Client()
+    groq_client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 except Exception as e:
-    print(f"Warning: Gemini Client not initialized. Is GEMINI_API_KEY set? {e}")
-    client = None
+    print(f"Warning: Groq Client not initialized. Is GROQ_API_KEY set? {e}")
+    groq_client = None
 
 class ChatMessage(BaseModel):
     role: str
@@ -65,48 +64,47 @@ async def chat(request: ChatRequest):
         
     suggest_prof = compound < -0.7 or any(kw in message_lower for kw in CRISIS_KEYWORDS)
 
-    # 2. Check if Gemini is configured
-    if not client:
+    # 2. Check if Groq is configured
+    if not groq_client:
         return ChatResponse(
-            response="I'm currently unable to connect to my AI brain because the GEMINI_API_KEY is missing. Please ask your developer to add it to the backend .env file!",
+            response="I'm currently unable to connect to my AI brain because the GROQ_API_KEY is missing. Please add it to the backend .env file!",
             sentiment=sentiment_label,
             sentimentScore=compound,
             mood=mood,
             suggestProfessional=suggest_prof
         )
 
-    # 3. Format history for Gemini
-    contents = []
+    # 3. Format history for Groq (OpenAI-compatible format)
+    messages = [{"role": "system", "content": SYSTEM_INSTRUCTION}]
+    
     if request.history:
         for msg in request.history:
-            role = 'user' if msg.role == 'user' else 'model'
-            contents.append(types.Content(role=role, parts=[types.Part.from_text(text=msg.text)]))
+            role = 'user' if msg.role == 'user' else 'assistant'
+            messages.append({"role": role, "content": msg.text})
 
     # Add current message
-    contents.append(types.Content(role='user', parts=[types.Part.from_text(text=message)]))
+    messages.append({"role": "user", "content": message})
 
-    # 4. Generate AI response
+    # 4. Generate AI response via Groq (Llama)
     try:
-        response = client.models.generate_content(
-            #model='gemini-2.5-flash',
-            #model = 'gemini-3.1-flash-lite-preview',
-            model = 'models/gemma-4-31b-it',
-            contents=contents,
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_INSTRUCTION,
-                temperature=0.7,
-            )
+        completion = groq_client.chat.completions.create(
+            model="llama-3.3-70b-versatile",   # Free tier, very capable
+            messages=messages,
+            temperature=0.7,
+            max_tokens=512,
         )
         
+        reply = completion.choices[0].message.content or "I'm here for you! 🌟"
+
         return ChatResponse(
-            response=response.text,
+            response=reply,
             sentiment=sentiment_label,
             sentimentScore=compound,
             mood=mood,
             suggestProfessional=suggest_prof,
         )
     except Exception as e:
-        print(f"Gemini API Error: {e}")
+        print(f"Groq API Error: {e}")
         return ChatResponse(
             response="I'm having a little trouble thinking right now. Please try again in a moment! 🙏",
             sentiment=sentiment_label,

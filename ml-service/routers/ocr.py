@@ -53,21 +53,25 @@ async def refine_ocr(request: OCRRefineRequest):
 
     try:
         completion = groq_client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="meta-llama/llama-4-scout-17b-16e-instruct",
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": f"Parse the following prescription text:\n\n{request.text}"}
             ],
-            temperature=0.1,  # Low temp for deterministic structured output
+            temperature=0.1,
             max_tokens=1024,
-            response_format={"type": "json_object"},
         )
 
-        raw = completion.choices[0].message.content or "{}"
+        raw = completion.choices[0].message.content or "[]"
 
-        # Groq json_object mode returns a dict, extract 'medicines' key or parse array
+        # Groq may wrap output in ```json ... ``` — strip it
         try:
-            parsed = json.loads(raw)
+            import re
+            # Try to find a JSON array or object in the response
+            json_match = re.search(r'(\[.*\]|\{.*\})', raw, re.DOTALL)
+            cleaned = json_match.group(1) if json_match else raw.strip()
+
+            parsed = json.loads(cleaned)
             # Handle both {"medicines": [...]} and [...] responses
             if isinstance(parsed, list):
                 medicines_data = parsed

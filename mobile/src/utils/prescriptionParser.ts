@@ -8,6 +8,7 @@ export interface ParsedMedicine {
   frequencyValue: string; // maps to backend enum
   duration: string;
   form: string;
+  notes?: string;         // from AI OCR response
 }
 
 // ── Medicine form prefixes ────────────────────────────────────────────────────

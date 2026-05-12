@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Service – WellBuddy</title>
+  <meta name="description" content="Terms of Service for WellBuddy – Your AI-Powered Health Companion App." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-light: #818cf8;
+      --bg: #0a0a1a;
+      --bg-card: #13132b;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border: #1e1e3f;
+      --warning: #f59e0b;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,26,0.9); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 40px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .nav-logo { font-size: 1.1rem; font-weight: 700; color: white; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+    .nav-links { display: flex; gap: 20px; list-style: none; }
+    .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
+    .nav-links a:hover { color: white; }
+
+    header {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%);
+      padding: 64px 24px 48px; text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { font-size: 52px; margin-bottom: 14px; }
+    h1 { font-size: 2rem; font-weight: 700; color: white; margin-bottom: 8px; }
+    .subtitle { color: var(--primary-light); font-size: 1rem; }
+    .last-updated {
+      margin-top: 14px; font-size: 0.82rem; color: var(--text-muted);
+      background: rgba(99,102,241,0.1); display: inline-block;
+      padding: 4px 14px; border-radius: 20px; border: 1px solid var(--border);
+    }
+
+    .container { max-width: 800px; margin: 0 auto; padding: 48px 24px 80px; }
+
+    .toc {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px 28px; margin-bottom: 44px;
+    }
+    .toc-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--primary-light); margin-bottom: 14px; font-weight: 600; }
+    .toc ol { padding-left: 20px; }
+    .toc li { margin-bottom: 6px; }
+    .toc a { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+    .toc a:hover { color: var(--primary-light); }
+
+    section { margin-bottom: 44px; }
+    h2 {
+      font-size: 1.25rem; font-weight: 700; color: white;
+      margin-bottom: 16px; padding-bottom: 10px;
+      border-bottom: 2px solid var(--primary);
+      display: flex; align-items: center; gap: 10px;
+    }
+    h3 { font-size: 0.975rem; font-weight: 600; color: var(--primary-light); margin: 16px 0 8px; }
+    p { color: var(--text-muted); margin-bottom: 12px; font-size: 0.95rem; }
+    ul { padding-left: 20px; color: var(--text-muted); margin-bottom: 12px; }
+    li { margin-bottom: 8px; font-size: 0.95rem; }
+    strong { color: var(--text); }
+
+    .callout {
+      border-radius: 12px; padding: 16px 20px; margin: 16px 0;
+    }
+    .callout.info { background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.25); }
+    .callout.warning { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); }
+    .callout p { margin: 0; font-size: 0.92rem; }
+    .callout.warning p { color: var(--warning); }
+    .callout.info p { color: var(--text); }
+
+    .contact-box {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 22px 24px; margin-top: 16px;
+    }
+    .contact-box p { margin-bottom: 6px; font-size: 0.93rem; }
+    .contact-box a { color: var(--primary-light); }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 32px 40px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+    }
+    .footer-logo { font-weight: 700; color: white; font-size: 1rem; }
+    .footer-links { display: flex; gap: 20px; list-style: none; flex-wrap: wrap; }
+    .footer-links a { color: var(--text-muted); text-decoration: none; font-size: 0.85rem; }
+    .footer-links a:hover { color: white; }
+    .footer-copy { text-align: center; padding: 16px; font-size: 0.78rem; color: var(--text-muted); border-top: 1px solid var(--border); }
+
+    @media (max-width: 640px) {
+      nav { padding: 12px 18px; }
+      .nav-links { display: none; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="./index.html" class="nav-logo">💊 WellBuddy</a>
+  <ul class="nav-links">
+    <li><a href="./index.html">Home</a></li>
+    <li><a href="./privacy-policy.html">Privacy Policy</a></li>
+    <li><a href="mailto:wellbuddy.app@gmail.com">Support</a></li>
+  </ul>
+</nav>
+
+<header>
+  <div class="logo">📋</div>
+  <h1>Terms of Service</h1>
+  <p class="subtitle">WellBuddy – AI-Powered Health Companion</p>
+  <div class="last-updated">Effective Date: May 12, 2025</div>
+</header>
+
+<div class="container">
+
+  <div class="toc">
+    <div class="toc-title">📋 Table of Contents</div>
+    <ol>
+      <li><a href="#acceptance">Acceptance of Terms</a></li>
+      <li><a href="#eligibility">Eligibility</a></li>
+      <li><a href="#account">Account Registration</a></li>
+      <li><a href="#services">Services Provided</a></li>
+      <li><a href="#medical">Medical Disclaimer</a></li>
+      <li><a href="#user-conduct">User Conduct</a></li>
+      <li><a href="#ip">Intellectual Property</a></li>
+      <li><a href="#data">Your Data</a></li>
+      <li><a href="#third-party">Third-Party Services</a></li>
+      <li><a href="#limitation">Limitation of Liability</a></li>
+      <li><a href="#termination">Termination</a></li>
+      <li><a href="#governing">Governing Law</a></li>
+      <li><a href="#contact">Contact Us</a></li>
+    </ol>
+  </div>
+
+  <section id="acceptance">
+    <h2>1. Acceptance of Terms</h2>
+    <p>By downloading, installing, or using WellBuddy ("the App", "Service"), you agree to be bound by these Terms of Service ("Terms"). Please read them carefully before using the App.</p>
+    <p>If you do not agree with any part of these Terms, you must discontinue use of the App immediately.</p>
+    <div class="callout info">
+      <p>These Terms constitute a legally binding agreement between you and WellBuddy (developed by Piyush Nitkkr). By using our services, you confirm you have read, understood, and agreed to these Terms.</p>
+    </div>
+  </section>
+
+  <section id="eligibility">
+    <h2>2. Eligibility</h2>
+    <p>To use WellBuddy, you must:</p>
+    <ul>
+      <li>Be at least <strong>13 years of age</strong></li>
+      <li>Have the legal capacity to enter into a binding agreement</li>
+      <li>Not be prohibited from using the service under applicable law</li>
+    </ul>
+    <p>If you are under the age of 18, you should review these Terms with a parent or guardian.</p>
+  </section>
+
+  <section id="account">
+    <h2>3. Account Registration</h2>
+    <p>To access all features of WellBuddy, you must create an account using either:</p>
+    <ul>
+      <li>Google Sign-In (OAuth 2.0)</li>
+      <li>Email and password registration</li>
+    </ul>
+    <h3>Your Responsibilities</h3>
+    <ul>
+      <li>Keep your login credentials secure and confidential</li>
+      <li>Notify us immediately of any unauthorized access to your account</li>
+      <li>Provide accurate and truthful account information</li>
+      <li>You are responsible for all activity under your account</li>
+    </ul>
+    <p>We reserve the right to suspend or terminate accounts that violate these Terms.</p>
+  </section>
+
+  <section id="services">
+    <h2>4. Services Provided</h2>
+    <p>WellBuddy provides the following features as part of the Service:</p>
+    <ul>
+      <li><strong>Medicine Reminders:</strong> Daily recurring local notifications for medication schedules</li>
+      <li><strong>Prescription Scanner:</strong> AI-powered OCR extraction of medicine data from prescription images</li>
+      <li><strong>Health Logging:</strong> Daily tracking of mood, sleep, water intake, and steps</li>
+      <li><strong>AI Chatbot:</strong> Wellness conversations powered by large language models</li>
+      <li><strong>Health Insights:</strong> AI-generated wellness predictions and recommendations</li>
+      <li><strong>Google Fit Integration:</strong> Optional syncing of fitness data</li>
+    </ul>
+    <p>We reserve the right to modify, suspend, or discontinue any part of the Service at any time with or without notice.</p>
+  </section>
+
+  <section id="medical">
+    <h2>5. Medical Disclaimer</h2>
+    <div class="callout warning">
+      <p>⚠️ <strong>IMPORTANT:</strong> WellBuddy is NOT a medical device, medical application, or substitute for professional healthcare advice, diagnosis, or treatment.</p>
+    </div>
+    <ul>
+      <li>All AI-generated insights, recommendations, and chatbot responses are <strong>informational only</strong></li>
+      <li>Always consult a qualified medical professional for any health concerns</li>
+      <li>Do not use WellBuddy to make emergency medical decisions</li>
+      <li>If you are experiencing a medical emergency, call your local emergency number immediately (India: 112)</li>
+      <li>Medicine reminders are convenience tools — always verify dosages with your prescribing doctor or pharmacist</li>
+    </ul>
+    <p>WellBuddy expressly disclaims any liability for actions taken based on the AI's responses or health insights.</p>
+  </section>
+
+  <section id="user-conduct">
+    <h2>6. User Conduct</h2>
+    <p>By using WellBuddy, you agree <strong>not to</strong>:</p>
+    <ul>
+      <li>Use the App for any unlawful purpose or in violation of any regulations</li>
+      <li>Attempt to reverse-engineer, decompile, or hack the App</li>
+      <li>Upload malicious content, viruses, or harmful code</li>
+      <li>Misuse the AI chatbot to generate harmful, abusive, or illegal content</li>
+      <li>Impersonate any person or entity</li>
+      <li>Violate the privacy of other users</li>
+      <li>Use the Service for commercial purposes without prior written consent</li>
+    </ul>
+  </section>
+
+  <section id="ip">
+    <h2>7. Intellectual Property</h2>
+    <p>All content within WellBuddy — including but not limited to the app design, graphics, logos, icons, AI models, code, and branding — is the exclusive intellectual property of WellBuddy and its developer, Piyush Nitkkr.</p>
+    <p>You are granted a limited, non-exclusive, non-transferable license to use the App for personal, non-commercial purposes. You may not copy, reproduce, distribute, or create derivative works without express written permission.</p>
+  </section>
+
+  <section id="data">
+    <h2>8. Your Data</h2>
+    <p>Your use of the App is also governed by our <a href="./privacy-policy.html" style="color: var(--primary-light);">Privacy Policy</a>, which is incorporated into these Terms by reference.</p>
+    <p>You retain ownership of all health data you enter into WellBuddy. By using the App, you grant us a limited license to process and store your data solely for the purpose of providing the Service.</p>
+  </section>
+
+  <section id="third-party">
+    <h2>9. Third-Party Services</h2>
+    <p>WellBuddy integrates with third-party services including Firebase, Groq AI, and Google Fit. Your use of these services is subject to their respective terms of service and privacy policies. We are not responsible for the actions of third-party providers.</p>
+  </section>
+
+  <section id="limitation">
+    <h2>10. Limitation of Liability</h2>
+    <p>To the maximum extent permitted by applicable law, WellBuddy and its developer shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use or inability to use the Service, including but not limited to:</p>
+    <ul>
+      <li>Medical decisions made based on App insights</li>
+      <li>Missed medication doses due to notification failures</li>
+      <li>Data loss or security breaches beyond our reasonable control</li>
+      <li>Any errors in AI-generated OCR or health recommendations</li>
+    </ul>
+    <p>The Service is provided <strong>"as is"</strong> and <strong>"as available"</strong> without warranties of any kind, express or implied.</p>
+  </section>
+
+  <section id="termination">
+    <h2>11. Termination</h2>
+    <p>We reserve the right to suspend or permanently terminate your access to WellBuddy at our sole discretion, without notice, if you:</p>
+    <ul>
+      <li>Violate these Terms of Service</li>
+      <li>Engage in conduct harmful to other users or the Service</li>
+      <li>Misuse AI features in an abusive manner</li>
+    </ul>
+    <p>You may also delete your account at any time through the App settings. Upon deletion, your data will be removed within 30 days.</p>
+  </section>
+
+  <section id="governing">
+    <h2>12. Governing Law</h2>
+    <p>These Terms shall be governed by and construed in accordance with the laws of <strong>India</strong>, without regard to its conflict of law principles. Any disputes arising from these Terms shall be resolved in the courts of India.</p>
+    <p>We reserve the right to update these Terms at any time. Continued use of the App after changes are posted constitutes your acceptance of the updated Terms.</p>
+  </section>
+
+  <section id="contact">
+    <h2>13. Contact Us</h2>
+    <p>If you have any questions about these Terms, please contact us:</p>
+    <div class="contact-box">
+      <p><strong>📧 Email:</strong> <a href="mailto:wellbuddy.app@gmail.com">wellbuddy.app@gmail.com</a></p>
+      <p><strong>🌐 Website:</strong> <a href="./index.html">WellBuddy Home</a></p>
+      <p><strong>🏢 Developer:</strong> Piyush Nitkkr</p>
+      <p><strong>📍 Country:</strong> India</p>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="footer-logo">💊 WellBuddy</div>
+  <ul class="footer-links">
+    <li><a href="./index.html">Home</a></li>
+    <li><a href="./privacy-policy.html">Privacy Policy</a></li>
+    <li><a href="./terms-of-service.html">Terms of Service</a></li>
+    <li><a href="mailto:wellbuddy.app@gmail.com">Contact</a></li>
+  </ul>
+</footer>
+<div class="footer-copy">© 2025 WellBuddy. All rights reserved.</div>
+
+</body>
+</html>

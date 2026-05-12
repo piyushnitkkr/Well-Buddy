@@ -53,7 +53,8 @@ async def refine_ocr(request: OCRRefineRequest):
 
     try:
         completion = groq_client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            #model="llama-3.3-70b-versatile",
+            model = "meta-llama/llama-4-scout-17b-16e-instruct",
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": f"Parse the following prescription text:\n\n{request.text}"}

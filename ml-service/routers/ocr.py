@@ -83,6 +83,11 @@ async def refine_ocr(request: OCRRefineRequest):
             if not isinstance(medicines_data, list):
                 medicines_data = []
 
+            # Normalize: remap 'as_needed' → 'once_daily' for scheduling
+            for med in medicines_data:
+                if isinstance(med, dict) and med.get("frequency") == "as_needed":
+                    med["frequency"] = "once_daily"
+
             return OCRRefineResponse(medicines=medicines_data)
 
         except Exception as json_err:

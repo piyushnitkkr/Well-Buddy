@@ -12,7 +12,7 @@
 
 **Track medicines · Scan prescriptions · Chat with AI · Monitor your health**
 
-[🌐 Website](https://piyushnitkkr.github.io/Well-Buddy/) · [📥 Download APK](https://expo.dev/accounts/piyushmittalpms-organization/projects/well-buddy/builds/ec8eb46e-1409-4b7e-b579-a22ae06bae25) · [🔒 Privacy Policy](https://piyushnitkkr.github.io/Well-Buddy/privacy-policy.html)
+[🌐 Website](https://piyushnitkkr.github.io/Well-Buddy/) · [📥 Download APK](https://expo.dev/accounts/piyushmittalpms-organization/projects/well-buddy/builds/cc47e0c4-d08d-4d12-bbfa-c951e8358a6b) · [🔒 Privacy Policy](https://piyushnitkkr.github.io/Well-Buddy/privacy-policy.html)
 
 </div>
 
@@ -133,7 +133,7 @@ EXPO_PUBLIC_ML_SERVICE_URL=http://localhost:8000
 
 ## 📲 Download
 
-**Android APK:** [Download v1.0.0](https://expo.dev/accounts/piyushmittalpms-organization/projects/well-buddy/builds/ec8eb46e-1409-4b7e-b579-a22ae06bae25)
+**Android APK:** [Download v1.0.0](https://expo.dev/accounts/piyushmittalpms-organization/projects/well-buddy/builds/cc47e0c4-d08d-4d12-bbfa-c951e8358a6b)
 
 > Enable "Install from unknown sources" in Android Settings before installing.
 

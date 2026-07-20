@@ -88,7 +88,8 @@ async def chat(request: ChatRequest):
     # 4. Generate AI response via Groq (Llama)
     try:
         completion = groq_client.chat.completions.create(
-            model="llama-3.3-70b-versatile",   # Free tier, very capable
+            # model="llama-3.3-70b-versatile",   # Free tier, very capable
+            model="qwen/qwen3.6-27b",
             messages=messages,
             temperature=0.7,
             max_tokens=512,

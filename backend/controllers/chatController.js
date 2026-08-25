@@ -182,4 +182,23 @@ const getRecentChat = async (req, res, next) => {
   }
 };
 
+/**
+ * @route  DELETE /api/v1/chat/session/:sessionId
+ * @desc   Delete a chat session
+ */
+const deleteSession = async (req, res, next) => {
+  try {
+    const mongoUserId = await getUserMongoId(req.user.uid);
+
+    await ChatLog.findOneAndDelete({
+      userId: mongoUserId,
+      sessionId: req.params.sessionId,
+    });
+
+    res.status(200).json({ success: true, message: 'Session deleted.' });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = { sendMessage, getSessions, getSession, deleteSession, getRecentChat };

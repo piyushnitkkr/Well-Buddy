@@ -85,10 +85,9 @@ async def chat(request: ChatRequest):
     # Add current message
     messages.append({"role": "user", "content": message})
 
-    # 4. Generate AI response via Groq (Llama)
     try:
         completion = groq_client.chat.completions.create(
-            model="llama-3.1-8b-instant",
+            model="qwen/qwen3.6-27b",
             messages=messages,
             temperature=0.7,
             max_tokens=512,

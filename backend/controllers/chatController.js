@@ -40,7 +40,7 @@ const sendMessage = async (req, res, next) => {
         message: message.trim(),
         userId: req.user.uid,
         sessionId: activeSessionId,
-      }, { timeout: 5000 });
+      }, { timeout: 15000 });
       botData = mlResponse.data;
     } catch (mlErr) {
       console.warn('[ChatController] ML service unavailable:', mlErr.message);

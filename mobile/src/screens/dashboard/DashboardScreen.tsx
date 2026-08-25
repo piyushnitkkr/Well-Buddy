@@ -31,10 +31,17 @@ const RISK_CONFIG = {
   overactive:{ color: Colors.warning, bg: Colors.warningSurface, icon: '⚡', label: 'Overactive' },
 };
 
+const HYDRATION_CONFIG = {
+  low:    { color: Colors.success, bg: Colors.successSurface, icon: '💧', label: 'Hydrated' },
+  medium: { color: Colors.warning, bg: Colors.warningSurface, icon: '⚠️', label: 'Drink More' },
+  high:   { color: Colors.danger,  bg: Colors.dangerSurface,  icon: '🔴', label: 'Dehydrated' },
+};
+
 const RiskCard = ({
-  label, value, icon,
-}: { label: string; value?: string; icon: string }) => {
-  const cfg = value ? (RISK_CONFIG as any)[value] : null;
+  label, value, icon, configOverride,
+}: { label: string; value?: string; icon: string; configOverride?: Record<string, any> }) => {
+  const config = configOverride ?? RISK_CONFIG;
+  const cfg = value ? (config as any)[value] : null;
   return (
     <View style={[styles.riskCard, cfg && { backgroundColor: cfg.bg, borderColor: cfg.color + '40' }]}>
       <Text style={styles.riskIcon}>{cfg?.icon || icon}</Text>
@@ -158,7 +165,7 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
                   <View style={styles.riskGrid}>
                     <RiskCard label="Stress" value={predictions.stressRisk} icon="🧠" />
                     <RiskCard label="Activity" value={predictions.activityRisk} icon="🏋️" />
-                    <RiskCard label="Hydration" value={predictions.hydrationRisk} icon="💧" />
+                    <RiskCard label="Hydration" value={predictions.hydrationRisk} icon="💧" configOverride={HYDRATION_CONFIG} />
                   </View>
                 </View>
               )}

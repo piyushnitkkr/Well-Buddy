@@ -35,7 +35,7 @@ const logHealthData = async (req, res, next) => {
         stress_level: stressLevel,
         steps,
         active_minutes: activeMinutes,
-      }, { timeout: 5000 });
+      }, { timeout: 15000 });
 
       const d = mlResponse.data;
       predictions = {
@@ -160,7 +160,7 @@ const syncFitData = async (req, res, next) => {
         stress_level: existing?.stressLevel || 5,
         steps: steps || existing?.steps || 0,
         active_minutes: activeMinutes || existing?.activeMinutes || 0,
-      }, { timeout: 5000 });
+      }, { timeout: 15000 });
       const d = mlResponse.data;
       predictions = {
         stressRisk: d.stressRisk,

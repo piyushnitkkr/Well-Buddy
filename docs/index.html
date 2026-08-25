@@ -4,18 +4,19 @@
   <meta name="google-site-verification" content="-7I8-mmD4HmpfNN4BpQzu2gjHGfDgjHCiTapF1wCHn0" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WellBuddy – Smart AI Health & Medication Companion</title>
-  <meta name="description" content="WellBuddy is an AI-powered smart healthcare companion built with React Native, FastAPI, Firebase, and MongoDB. Features Google ML Kit prescription OCR (85%+ accuracy), intelligent FCM reminders, and a 24h context AI companion." />
+  <title>WellBuddy – Smart Health Companion App</title>
+  <meta name="description" content="WellBuddy is a smart health companion app built with React Native, FastAPI, Node.js, Firebase, and MongoDB. Features Google ML Kit prescription OCR, FCM medication reminders, and an AI wellness chatbot." />
+  
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
   <style>
     :root {
       --primary: #6366f1;
       --primary-light: #818cf8;
       --accent: #10b981;
       --accent-light: #34d399;
-      --cyan: #06b6d4;
       --bg: #0a0a1a;
       --bg-card: #13132b;
       --bg-card-elevated: #1a1a38;
@@ -50,7 +51,7 @@
 
     /* ── HERO ── */
     .hero {
-      min-height: 94vh; display: flex; align-items: center; justify-content: center;
+      min-height: 92vh; display: flex; align-items: center; justify-content: center;
       text-align: center; padding: 130px 24px 70px;
       background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(99,102,241,0.28) 0%, rgba(6,182,212,0.06) 45%, transparent 70%);
       position: relative;
@@ -216,19 +217,19 @@
     <li><a href="#developer">Developer</a></li>
     <li><a href="./privacy-policy.html">Privacy</a></li>
   </ul>
-  <a href="https://expo.dev/accounts/piyushmittalpms-organization/projects/well-buddy/builds/cc47e0c4-d08d-4d12-bbfa-c951e8358a6b" class="nav-cta" target="_blank">📥 Download APK</a>
+  <a href="https://expo.dev/accounts/piyushmittalpms-organization/projects/well-buddy/builds/08dbee90-4f47-4b78-846d-5d9db7d083e7" class="nav-cta" target="_blank">📥 Download Build</a>
 </nav>
 
 <!-- HERO -->
 <section class="hero">
   <div>
     <div class="hero-badge">
-      <span></span> AI-Powered Healthcare & Medication Companion
+      <span></span> AI-Powered Healthcare Companion
     </div>
     <h1>Your Health,<br /><span>Smarter Every Day</span></h1>
-    <p>WellBuddy unifies Google ML Kit prescription OCR, real-time FCM medication adherence scheduling, Google Fit synchronization, and a 24-hour conversational context AI health buddy.</p>
+    <p>WellBuddy unifies prescription management with Google ML Kit OCR, medication scheduling with FCM push notifications, health data tracking, and an NLP health assistant chatbot.</p>
     <div class="hero-btns">
-      <a href="https://expo.dev/accounts/piyushmittalpms-organization/projects/well-buddy/builds/cc47e0c4-d08d-4d12-bbfa-c951e8358a6b" class="btn-primary" target="_blank">📱 Download Preview APK (v1.0.0)</a>
+      <a href="https://expo.dev/accounts/piyushmittalpms-organization/projects/well-buddy/builds/08dbee90-4f47-4b78-846d-5d9db7d083e7" class="btn-primary" target="_blank">📱 Download Android Build</a>
       <a href="https://github.com/piyushnitkkr/Well-Buddy" class="btn-outline" target="_blank">⭐ GitHub Repository</a>
     </div>
 
@@ -240,7 +241,7 @@
       <div class="tech-pill">🍃 MongoDB</div>
       <div class="tech-pill">🔥 Firebase Auth & FCM</div>
       <div class="tech-pill">📷 Google ML Kit</div>
-      <div class="tech-pill">🧠 NLP & Groq LLMs</div>
+      <div class="tech-pill">🧠 NLP & Scikit-Learn</div>
     </div>
   </div>
 </section>
@@ -248,84 +249,84 @@
 <!-- STATS / RESUME METRICS -->
 <div class="stats">
   <div class="stat"><div class="stat-value">85<span>%+</span></div><div class="stat-label">OCR Extraction Accuracy</div></div>
-  <div class="stat"><div class="stat-value">~70<span>%</span></div><div class="stat-label">Manual Entry Time Cut</div></div>
+  <div class="stat"><div class="stat-value">~70<span>%</span></div><div class="stat-label">Manual Data Entry Time Cut</div></div>
   <div class="stat"><div class="stat-value">1,000<span>+</span></div><div class="stat-label">Prescription Records Supported</div></div>
   <div class="stat"><div class="stat-value">24<span>/7</span></div><div class="stat-label">FCM Adherence Reminders</div></div>
 </div>
 
 <!-- FEATURES -->
 <section id="features" class="section">
-  <div class="section-label">Core Capabilities</div>
-  <h2 class="section-title">Everything You Need for Wellness</h2>
-  <p class="section-sub">A production-grade mobile health toolkit combining computer vision, NLP, and automated scheduling.</p>
+  <div class="section-label">Core Modules</div>
+  <h2 class="section-title">Smart Features for Daily Wellness</h2>
+  <p class="section-sub">A cross-platform mobile healthcare app engineered for seamless prescription parsing, medication scheduling, and health insights.</p>
   
   <div class="features-grid">
     <div class="feature-card">
       <span class="feature-icon">📷</span>
-      <h3>Google ML Kit Prescription Scanner</h3>
-      <p>Point your camera at any prescription. On-device Google ML Kit text recognition paired with regex and LLM parsing extracts medicine names, dosages, and frequencies.</p>
-      <span class="feature-tag">85%+ Accuracy · ~70% Time Saved</span>
+      <h3>Prescription OCR Pipeline</h3>
+      <p>Scan prescriptions using Google ML Kit and regex-based parsing to extract medicine names, dosage details, and dosing frequency automatically.</p>
+      <span class="feature-tag">85%+ Accuracy · ~70% Time Cut</span>
     </div>
 
     <div class="feature-card">
       <span class="feature-icon">💊</span>
-      <h3>Intelligent Medication Reminders</h3>
-      <p>Automated cron-powered adherence engine integrated with Firebase Cloud Messaging (FCM) push notifications and local alarms so you never miss a dose.</p>
-      <span class="feature-tag">Real-Time FCM · Background Scheduler</span>
+      <h3>Medication Reminders & FCM Notifications</h3>
+      <p>Real-time reminder scheduling with Firebase Cloud Messaging (FCM) push notifications and automated background cron jobs for strict adherence.</p>
+      <span class="feature-tag">FCM Push · Real-Time Reminders</span>
     </div>
 
     <div class="feature-card">
       <span class="feature-icon">🤖</span>
-      <h3>24h Context AI Health Companion</h3>
-      <p>Chat with WellBuddy AI — an empathetic wellness companion featuring VADER sentiment analysis, crisis support detection (India 112/iCall), and 24-hour conversational memory.</p>
-      <span class="feature-tag">NLP · Sentiment Analysis · Groq</span>
-    </div>
-
-    <div class="feature-card">
-      <span class="feature-icon">📊</span>
-      <h3>Health Dashboard & Logging</h3>
-      <p>Track sleep duration, daily mood, dynamic hydration requirements, and physical activity. Interactive charts visualize your 7-day health trends.</p>
-      <span class="feature-tag">Adherence Logs · Trend Charts</span>
-    </div>
-
-    <div class="feature-card">
-      <span class="feature-icon">🏃</span>
-      <h3>Google Fit Integration</h3>
-      <p>Direct REST sync for daily step count, active exercise minutes, burned calories, and heart rate for comprehensive health insights.</p>
-      <span class="feature-tag">OAuth 2.0 · REST API</span>
+      <h3>NLP Health Assistant Chatbot</h3>
+      <p>Empathetic wellness assistant powered by NLP and VADER sentiment analysis, supporting 24-hour conversational context memory.</p>
+      <span class="feature-tag">NLP · Sentiment Analysis · 24h Context</span>
     </div>
 
     <div class="feature-card">
       <span class="feature-icon">🧠</span>
-      <h3>AI Health Risk Insights</h3>
-      <p>Multi-factor lifestyle health risk assessments (stress score, activity risk, hydration adequacy) with personalized, actionable daily wellness advice.</p>
-      <span class="feature-tag">ML Risk Predictor</span>
+      <h3>Scikit-Learn Health Risk Predictor</h3>
+      <p>Multi-factor risk prediction engine analyzing sleep duration, hydration levels, stress indicators, and physical activity with actionable recommendations.</p>
+      <span class="feature-tag">Scikit-Learn · Health Risk Predictor</span>
+    </div>
+
+    <div class="feature-card">
+      <span class="feature-icon">🏃</span>
+      <h3>Google Fit Sync Integration</h3>
+      <p>Direct REST synchronization for step counts, active minutes, burned calories, and distance to track your daily physical metrics.</p>
+      <span class="feature-tag">Google Fit · REST API</span>
+    </div>
+
+    <div class="feature-card">
+      <span class="feature-icon">📊</span>
+      <h3>Health Record Management</h3>
+      <p>Log and store health records securely in MongoDB with 1,000+ record support, interactive charts, and adherence tracking logs.</p>
+      <span class="feature-tag">MongoDB Atlas · Firebase Auth</span>
     </div>
   </div>
 </section>
 
 <!-- ARCHITECTURE -->
 <section id="architecture" class="section" style="padding-top: 0;">
-  <div class="section-label">System Architecture</div>
-  <h2 class="section-title">Microservice-Driven Design</h2>
-  <p class="section-sub">Full-stack modular architecture containerized with Docker and deployed on AWS EC2.</p>
+  <div class="section-label">Architecture</div>
+  <h2 class="section-title">Full-Stack Tech Architecture</h2>
+  <p class="section-sub">Cross-platform architecture unifying React Native frontend with Node.js and FastAPI microservices.</p>
   <div class="arch-card">
     <div class="arch-grid">
       <div class="arch-item">
         <h4>📱 Mobile Client (React Native)</h4>
-        <p>Built with Expo and TypeScript. Features on-device Google ML Kit OCR, AsyncStorage offline caching, and custom dark-theme UI.</p>
+        <p>Built with React Native and Expo. On-device Google ML Kit OCR text recognition, AsyncStorage offline cache, and dark UI.</p>
       </div>
       <div class="arch-item">
         <h4>🟢 Backend API (Node.js & Express)</h4>
-        <p>REST API with Firebase Admin auth, real-time reminder cron scheduler, and MongoDB Atlas persistence with automated 24h TTL cleanup.</p>
+        <p>REST API supporting Firebase Authentication, MongoDB Atlas data persistence, and FCM reminder notification scheduling.</p>
       </div>
       <div class="arch-item">
-        <h4>⚡ ML Microservice (FastAPI)</h4>
-        <p>Python microservice handling NLP chat generation, VADER sentiment scoring, prescription structuring, and health risk prediction.</p>
+        <h4>⚡ ML Service (FastAPI)</h4>
+        <p>Python microservice implementing NLP chatbot logic, VADER sentiment scoring, prescription extraction, and Scikit-learn risk prediction.</p>
       </div>
       <div class="arch-item">
-        <h4>☁️ Cloud & Infrastructure</h4>
-        <p>Containerized using Docker & Docker Compose, running 24/7 on AWS EC2 with Firebase Cloud Messaging (FCM) push integration.</p>
+        <h4>☁️ Deployment & Cloud</h4>
+        <p>Docker containerization with Docker Compose on AWS EC2, Firebase Cloud Messaging, and MongoDB 24h TTL log maintenance.</p>
       </div>
     </div>
   </div>
@@ -333,29 +334,29 @@
 
 <!-- HOW IT WORKS -->
 <section id="how" class="section" style="padding-top: 0;">
-  <div class="section-label">Simple Steps</div>
+  <div class="section-label">User Flow</div>
   <h2 class="section-title">How It Works</h2>
-  <p class="section-sub">Get started in minutes and streamline your daily healthcare routine.</p>
+  <p class="section-sub">Simple 4-step workflow to streamline medication schedules and health tracking.</p>
   <div class="steps">
     <div class="step">
       <div class="step-num">1</div>
-      <h3>Sign In</h3>
-      <p>Quick authentication with Google OAuth or Email via Firebase with JWT token security.</p>
+      <h3>Sign Up</h3>
+      <p>Authenticate with Google or Email backed by Firebase Authentication.</p>
     </div>
     <div class="step">
       <div class="step-num">2</div>
-      <h3>Scan or Add</h3>
-      <p>Scan a prescription with ML Kit or enter medicines manually with custom reminder schedules.</p>
+      <h3>Scan Prescription</h3>
+      <p>Point camera at prescription for automated OCR parsing of medicines and dosages.</p>
     </div>
     <div class="step">
       <div class="step-num">3</div>
-      <h3>Track Wellness</h3>
-      <p>Log hydration, sleep, and mood while Google Fit syncs step count and active minutes.</p>
+      <h3>Log & Sync</h3>
+      <p>Track water, sleep, and mood daily while syncing physical steps via Google Fit.</p>
     </div>
     <div class="step">
       <div class="step-num">4</div>
-      <h3>AI Guidance</h3>
-      <p>Receive timely push notifications and get empathetic advice from your 24h context AI buddy.</p>
+      <h3>Receive Alerts</h3>
+      <p>Get FCM push reminders for dosages and receive AI companion wellness guidance.</p>
     </div>
   </div>
 </section>
@@ -364,8 +365,8 @@
 <section id="developer" class="section" style="padding-top: 0;">
   <div class="dev-section">
     <div class="dev-info">
-      <h3>Designed & Built by Piyush Mittal</h3>
-      <p>B.Tech in Information Technology from <strong>National Institute of Technology, Kurukshetra (NIT KKR)</strong>.<br />Specialized in Full-Stack Systems, Machine Learning, Computer Vision, and Cloud Engineering.</p>
+      <h3>Piyush Mittal</h3>
+      <p>Bachelor of Technology in Information Technology — <strong>National Institute of Technology, Kurukshetra (NIT KKR)</strong>.<br />Focusing on Full-Stack Systems, Machine Learning, Computer Vision, and Cloud Development.</p>
     </div>
     <div class="dev-links">
       <a href="mailto:piyushmittal78441@gmail.com" class="dev-btn">✉️ piyushmittal78441@gmail.com</a>
@@ -377,10 +378,10 @@
 <!-- CTA -->
 <div id="download" style="max-width: 1100px; margin: 0 auto; padding: 0 24px 80px;">
   <div class="cta-section">
-    <h2>Start Your Wellness Journey 🚀</h2>
-    <p>WellBuddy is free and open source. Download the Android APK preview build and experience intelligent health tracking.</p>
-    <a href="https://expo.dev/accounts/piyushmittalpms-organization/projects/well-buddy/builds/cc47e0c4-d08d-4d12-bbfa-c951e8358a6b" class="btn-primary" style="display: inline-block;" target="_blank">📥 Download Preview APK v1.0.0</a>
-    <p style="margin-top: 14px; font-size: 0.82rem; color: var(--text-muted);">Requires Android 8.0+ · Enable "Install unknown apps" in Settings</p>
+    <h2>Download WellBuddy App 🚀</h2>
+    <p>Experience smart medication tracking, prescription scanning, and AI health support.</p>
+    <a href="https://expo.dev/accounts/piyushmittalpms-organization/projects/well-buddy/builds/08dbee90-4f47-4b78-846d-5d9db7d083e7" class="btn-primary" style="display: inline-block;" target="_blank">📥 Download Build (Expo APK)</a>
+    <p style="margin-top: 14px; font-size: 0.82rem; color: var(--text-muted);">Compatible with Android 8.0+</p>
   </div>
 </div>
 
@@ -393,10 +394,10 @@
     <li><a href="#how">How It Works</a></li>
     <li><a href="./privacy-policy.html">Privacy Policy</a></li>
     <li><a href="./terms-of-service.html">Terms of Service</a></li>
-    <li><a href="mailto:piyushmittal78441@gmail.com">Support</a></li>
+    <li><a href="mailto:piyushmittal78441@gmail.com">Contact</a></li>
   </ul>
 </footer>
-<div class="footer-copy">© 2026 WellBuddy. Built with ❤️ by <strong>Piyush Mittal</strong> (NIT Kurukshetra). All rights reserved.</div>
+<div class="footer-copy">© 2026 WellBuddy. Built by <strong>Piyush Mittal</strong> (NIT Kurukshetra). All rights reserved.</div>
 
 </body>
 </html>

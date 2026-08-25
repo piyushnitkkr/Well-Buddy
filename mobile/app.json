@@ -58,8 +58,7 @@
           ]
         }
       ],
-      "versionCode": 1,
-      "usesCleartextTraffic": true
+      "versionCode": 1
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -71,6 +70,14 @@
           "icon": "./assets/notification-icon.png",
           "color": "#6366f1",
           "sounds": []
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
         }
       ],
       "expo-camera",

@@ -1,0 +1,16 @@
+node_modules
+.env
+.env.*
+*.log
+logs/
+dist/
+build/
+.DS_Store
+Thumbs.db
+firebase-admin-key.json
+*firebase-adminsdk*.json
+google-play-service-account.json
+*.pem
+*.key
+Procfile
+README.md

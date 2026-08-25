@@ -30,6 +30,24 @@ const updateFcmToken = async (req, res, next) => {
 };
 
 /**
+ * @route   DELETE /api/v1/users/fcm-token
+ * @desc    Clear FCM token on logout so server stops sending notifications
+ * @access  Protected
+ */
+const clearFcmToken = async (req, res, next) => {
+  try {
+    await User.findOneAndUpdate(
+      { uid: req.user.uid },
+      { $unset: { fcmToken: '' } }
+    );
+    res.status(200).json({ success: true, message: 'FCM token cleared.' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+/**
  * @route   PUT /api/v1/users/profile
  * @desc    Update user profile (height, weight, age, preferences)
  * @access  Protected
@@ -61,4 +79,4 @@ const updateProfile = async (req, res, next) => {
   }
 };
 
-module.exports = { updateFcmToken, updateProfile };
+module.exports = { updateFcmToken, clearFcmToken, updateProfile };

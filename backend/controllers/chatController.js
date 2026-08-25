@@ -26,7 +26,27 @@ const sendMessage = async (req, res, next) => {
 
     const activeSessionId = sessionId || uuidv4();
 
-    // Call ML chat service
+    // 1. Fetch messages from the past 24 hours for context
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const existingLog = await ChatLog.findOne({
+      userId: mongoUserId,
+      sessionId: activeSessionId,
+    });
+
+    let history = [];
+    if (existingLog && existingLog.messages) {
+      // Keep only messages within last 24 hours, take last 10 messages for prompt efficiency
+      history = existingLog.messages
+        .filter((m) => new Date(m.timestamp) >= twentyFourHoursAgo)
+        .slice(-10)
+        .map((m) => ({
+          role: m.role === 'bot' ? 'assistant' : 'user',
+          text: m.text,
+          mood: m.mood || 'neutral',
+        }));
+    }
+
+    // Call ML chat service with history
     let botData = {
       response: "I'm here to help. Could you tell me more about how you're feeling?",
       sentiment: 'neutral',
@@ -38,6 +58,7 @@ const sendMessage = async (req, res, next) => {
     try {
       const mlResponse = await axios.post(`${ML_URL}/chat`, {
         message: message.trim(),
+        history,
         userId: req.user.uid,
         sessionId: activeSessionId,
       }, { timeout: 15000 });
@@ -129,22 +150,36 @@ const getSession = async (req, res, next) => {
 };
 
 /**
- * @route  DELETE /api/v1/chat/session/:sessionId
- * @desc   Delete a chat session
+ * @route  GET /api/v1/chat/recent
+ * @desc   Get the latest active session with messages from past 24 hours
  */
-const deleteSession = async (req, res, next) => {
+const getRecentChat = async (req, res, next) => {
   try {
     const mongoUserId = await getUserMongoId(req.user.uid);
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
-    await ChatLog.findOneAndDelete({
+    const session = await ChatLog.findOne({
       userId: mongoUserId,
-      sessionId: req.params.sessionId,
-    });
+      updatedAt: { $gte: twentyFourHoursAgo },
+    }).sort({ updatedAt: -1 });
 
-    res.status(200).json({ success: true, message: 'Session deleted.' });
+    if (!session) {
+      return res.status(200).json({ success: true, messages: [], sessionId: null });
+    }
+
+    // Filter messages to only those within last 24h
+    const recentMessages = session.messages.filter(
+      (m) => new Date(m.timestamp) >= twentyFourHoursAgo
+    );
+
+    res.status(200).json({
+      success: true,
+      sessionId: session.sessionId,
+      messages: recentMessages,
+    });
   } catch (error) {
     next(error);
   }
 };
 
-module.exports = { sendMessage, getSessions, getSession, deleteSession };
+module.exports = { sendMessage, getSessions, getSession, deleteSession, getRecentChat };

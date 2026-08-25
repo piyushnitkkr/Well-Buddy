@@ -24,16 +24,20 @@ initFirebase();
 connectDB();
 
 // ─── Cron Jobs ───────────────────────────────────────────────────────────────
-// Clear chat logs older than 24 hours every day at midnight
-cron.schedule('0 0 * * *', async () => {
+// Clear chat logs older than 24 hours every hour
+const cleanupOldChatLogs = async () => {
   try {
     const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    const result = await ChatLog.deleteMany({ timestamp: { $lt: twentyFourHoursAgo } });
-    console.log(`🧹 Cron: Deleted ${result.deletedCount} old chat logs.`);
+    const result = await ChatLog.deleteMany({ updatedAt: { $lt: twentyFourHoursAgo } });
+    if (result.deletedCount > 0) {
+      console.log(`🧹 Cron: Deleted ${result.deletedCount} chat logs older than 24 hours.`);
+    }
   } catch (err) {
     console.error('❌ Cron: Error deleting old chat logs:', err.message);
   }
-});
+};
+cron.schedule('0 * * * *', cleanupOldChatLogs);
+cleanupOldChatLogs();
 
 const app = express();
 

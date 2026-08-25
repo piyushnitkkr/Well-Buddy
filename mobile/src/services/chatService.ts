@@ -45,6 +45,21 @@ export const getChatSession = async (sessionId: string): Promise<ChatSession> =>
   return data.session;
 };
 
+export const getRecentChat = async (): Promise<{ sessionId: string | null; messages: ChatMessage[] }> => {
+  const { data } = await api.get('/chat/recent');
+  const formatted = (data.messages || []).map((m: any, idx: number) => ({
+    id: m._id || `${idx}`,
+    role: m.role === 'bot' ? 'bot' : 'user',
+    text: m.text,
+    sentiment: m.sentiment,
+    mood: m.mood,
+    suggestProfessional: m.suggestProfessional,
+    timestamp: new Date(m.timestamp),
+  }));
+  return { sessionId: data.sessionId, messages: formatted };
+};
+
 export const deleteChatSession = async (sessionId: string): Promise<void> => {
   await api.delete(`/chat/session/${sessionId}`);
 };
+

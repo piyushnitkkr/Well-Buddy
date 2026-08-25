@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import {
   View, Text, StyleSheet, FlatList, TextInput,
   TouchableOpacity, StatusBar, KeyboardAvoidingView,
@@ -9,13 +9,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '../../theme/colors';
 import { FontFamily, FontSize } from '../../theme/typography';
 import { Spacing, Radius } from '../../theme/spacing';
-import { sendChatMessage, ChatMessage } from '../../services/chatService';
+import { sendChatMessage, getRecentChat, ChatMessage } from '../../services/chatService';
 import ChatBubble from '../../components/chatbot/ChatBubble';
 import TypingIndicator from '../../components/chatbot/TypingIndicator';
 import { haptic } from '../../utils/haptic';
 
 const DAILY_PROMPT = "How are you feeling today? I'm here to listen — share anything on your mind 💙";
-const SESSION_ID_KEY = `chat_session_${new Date().toDateString()}`;
 
 let _sessionId: string | undefined = undefined;
 
@@ -33,6 +32,36 @@ const ChatScreen: React.FC = () => {
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const listRef = useRef<FlatList>(null);
+
+  // Load last 24-hour conversation history on mount
+  useEffect(() => {
+    let mounted = true;
+    const fetchHistory = async () => {
+      try {
+        const { sessionId, messages: history } = await getRecentChat();
+        if (!mounted) return;
+        if (sessionId) {
+          _sessionId = sessionId;
+        }
+        if (history && history.length > 0) {
+          setMessages([
+            {
+              id: 'welcome',
+              role: 'bot',
+              text: DAILY_PROMPT,
+              mood: 'neutral',
+              timestamp: new Date(history[0].timestamp.getTime() - 60000),
+            },
+            ...history,
+          ]);
+        }
+      } catch (err) {
+        console.warn('Could not load chat history:', err);
+      }
+    };
+    fetchHistory();
+    return () => { mounted = false; };
+  }, []);
 
   const scrollToBottom = () => {
     setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 100);
@@ -204,7 +233,12 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 2, borderColor: Colors.primary,
   },
-  botAvatarText: { fontSize: 22 },
+  botAvatarText: {
+    fontSize: 22,
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    includeFontPadding: false,
+  },
   botName: { fontFamily: FontFamily.bold, fontSize: FontSize.base, color: Colors.textPrimary },
   onlineRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
   onlineDot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: Colors.success },
@@ -242,9 +276,17 @@ const styles = StyleSheet.create({
     width: 44, height: 44, borderRadius: 22,
     backgroundColor: Colors.primary,
     alignItems: 'center', justifyContent: 'center',
+    marginBottom: 0,
   },
   sendBtnDisabled: { backgroundColor: Colors.bgCardElevated },
-  sendIcon: { fontSize: 18, color: Colors.white },
+  sendIcon: {
+    fontSize: 18,
+    color: Colors.white,
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    includeFontPadding: false,
+    marginLeft: 2,
+  },
 });
 
 export default ChatScreen;

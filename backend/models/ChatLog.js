@@ -32,4 +32,7 @@ const ChatLogSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Automatically expire and remove chat sessions 24 hours after last update
+ChatLogSchema.index({ updatedAt: 1 }, { expireAfterSeconds: 86400 });
+
 module.exports = mongoose.model('ChatLog', ChatLogSchema);

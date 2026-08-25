@@ -27,6 +27,7 @@ connectDB();
 // Clear chat logs older than 24 hours every hour
 const cleanupOldChatLogs = async () => {
   try {
+    if (require('mongoose').connection.readyState !== 1) return;
     const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
     const result = await ChatLog.deleteMany({ updatedAt: { $lt: twentyFourHoursAgo } });
     if (result.deletedCount > 0) {
@@ -37,7 +38,7 @@ const cleanupOldChatLogs = async () => {
   }
 };
 cron.schedule('0 * * * *', cleanupOldChatLogs);
-cleanupOldChatLogs();
+
 
 const app = express();
 

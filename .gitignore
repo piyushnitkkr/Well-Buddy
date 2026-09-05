@@ -3,6 +3,9 @@
 *firebase-adminsdk*.json
 firebase-admin-key.json
 google-play-service-account.json
+client_secret*.json
+*client_secret*.json
+*googleusercontent*.json
 *.pem
 *.key
 *.p12

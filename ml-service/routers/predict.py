@@ -59,17 +59,19 @@ def _predict_activity(steps: int, active_minutes: int) -> str:
     return 'overactive'
 
 
-def _predict_hydration(water_intake: float, steps: int) -> str:
-    recommended = 2.0 + (steps / 10000) * 0.5
+def _predict_hydration(water_intake: float, steps: int) -> tuple[str, float]:
+    """Returns (hydration_risk, recommended_liters)."""
+    # Base 2L + 0.5L per 10k steps (capped at 4L)
+    recommended = min(2.0 + (steps / 10000) * 0.5, 4.0)
     ratio = water_intake / recommended
-    if ratio >= 0.9:
-        return 'low'
-    elif ratio >= 0.6:
-        return 'medium'
-    return 'high'
+    if ratio >= 0.8:
+        return 'low', round(recommended, 1)    # low risk = well hydrated
+    elif ratio >= 0.5:
+        return 'medium', round(recommended, 1) # moderate risk
+    return 'high', round(recommended, 1)       # high risk = dehydrated
 
 
-def _get_recommendations(stress: str, activity: str, hydration: str, data: HealthInput) -> list[str]:
+def _get_recommendations(stress: str, activity: str, hydration: str, recommended_water: float, data: HealthInput) -> list[str]:
     tips = []
     if stress == 'high':
         tips.append("⚠️ Your stress indicators are high. Try a 10-minute mindfulness or breathing exercise.")
@@ -77,8 +79,10 @@ def _get_recommendations(stress: str, activity: str, hydration: str, data: Healt
         tips.append(f"😴 You slept {data.sleep_hours}h — aim for at least 7–8 hours for optimal health.")
     if activity == 'sedentary':
         tips.append("🚶 You've been quite inactive. Even a 20-minute walk can significantly boost your mood.")
-    if hydration in ['medium', 'high']:
-        tips.append(f"💧 You drank {data.water_intake}L — try to reach at least 2L of water today.")
+    if hydration == 'high':
+        tips.append(f"💧 You drank {data.water_intake}L — your target is {recommended_water}L today. Drink more water!")
+    elif hydration == 'medium':
+        tips.append(f"💧 You drank {data.water_intake}L — almost there! Try to reach {recommended_water}L today.")
     if data.mood_score <= 4:
         tips.append("💬 Your mood seems low. Consider talking to someone you trust or our chatbot.")
     if not tips:
@@ -90,8 +94,8 @@ def _get_recommendations(stress: str, activity: str, hydration: str, data: Healt
 async def predict(data: HealthInput):
     stress_risk, stress_score = _predict_stress(data)
     activity_risk = _predict_activity(data.steps, data.active_minutes)
-    hydration_risk = _predict_hydration(data.water_intake, data.steps)
-    recommendations = _get_recommendations(stress_risk, activity_risk, hydration_risk, data)
+    hydration_risk, recommended_water = _predict_hydration(data.water_intake, data.steps)
+    recommendations = _get_recommendations(stress_risk, activity_risk, hydration_risk, recommended_water, data)
 
     return PredictionResponse(
         stressRisk=stress_risk,

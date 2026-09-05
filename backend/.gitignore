@@ -8,6 +8,9 @@ node_modules/
 firebase-admin-key.json
 *firebase-adminsdk*.json
 google-play-service-account.json
+client_secret*.json
+*client_secret*.json
+*googleusercontent*.json
 *.pem
 *.key
 *.p12
